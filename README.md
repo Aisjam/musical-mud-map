@@ -1,0 +1,41 @@
+# Musical Mud Map
+
+**Explore music, don't memorise it.**
+
+Aisjam's visual approach to practical music theory: choose a tonic, establish a seven-note musical territory, identify a five-note melodic spine, and stack offset scale layers to construct chords. Compare maps to discover shared notes and pitch-class sets that might help you move between tonal centres or modes.
+
+## Open the web app
+
+[Musical Mud Map on GitHub Pages](https://aisjam.github.io/musical-mud-map/)
+
+A dependency-free static web app with local storage, Web Audio note and chord audition, and a service worker for offline use. No sign-in, server or tracking. Maps are stored in the current browser; clearing site data will remove them.
+
+To deploy, enable **Settings → Pages → Build and deployment → Deploy from a branch → main → / (root)** in this repository. The app uses relative paths so it also works on a project subpath. GitHub Pages serves the app over HTTPS, required for service workers outside localhost.
+
+On Android, open the app in Chrome and choose Install app/Add to Home screen. On iPhone or iPad, open in Safari and choose Share → Add to Home Screen. Installation availability varies by browser. The app also runs directly in a browser. Load it successfully once while online to prepare the offline cache.
+
+## Concept
+
+- **Tonic:** the note that feels like home.
+- **Scale:** seven notes making up your musical territory.
+- **Pentatonic spine:** five familiar notes; choose two non-tonic notes as colours. Conventional major/minor pentatonic sets are preferred where available; otherwise the default is a heuristic, not a musical rule.
+- **Chord layers:** layer 0 is the root; offsets are scale degrees (not semitones). Layers 0, +2, +4, +6 yield a stack of thirds. Notes above the root wrap into the next octave.
+- **Bridges:** compare maps based on absolute pitch classes. Shared chords are matching pitch-class sets, regardless of voicing or root; a shared chord can connect musical contexts, but does not alone establish a new key.
+- **Brightness:** the seven diatonic modes, ordered by relative interval pattern for a fixed tonic. Mood depends on musical context.
+- **Notation:** tracker-style sharps for note display; chord names use conventional quality suffixes. Unknown chord structures are shown as semitone intervals relative to their root rather than assigned misleading names.
+
+## Local development
+
+No build step. From this directory:
+
+```sh
+python -m http.server 8000
+# Open http://localhost:8000/
+node --test tests/theory.test.js
+```
+
+Edit `theory.js` for scale/chord logic, `app.js` for controls, and `style.css` for the interface. When changing cached files, update the cache version in `sw.js`.
+
+## Project status
+
+First version: map comparison, configurable two colour notes and up to seven independent layers, saved maps, 13 scale/mode options, audio preview, and PWA installation support. Future possibilities: user-defined scales, exporting/importing maps, fretboard and keyboard overlays, chord progression sequencing, and expanding the original zine into a guide.
