@@ -34,7 +34,7 @@ python -m http.server 8000
 node --test tests/theory.test.js
 ```
 
-Edit `theory.js` for scale/chord logic, `app.js` for controls, and `style.css` for the interface. When changing cached files, update the cache version in `sw.js`.
+Edit `theory.js` for scale/chord logic, `app.js` for controls, and `style.css` for the interface. When changing cached files, update the cache version in `sw.js` and the CSS/JS version queries in both `index.html` and the service worker precache list. This lets older installed clients fetch consistent new assets.
 
 ## One-screen interface
 
