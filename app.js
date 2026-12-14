@@ -134,21 +134,23 @@
     overlay.replaceChildren();
     const top=element('div','brightness-heading'),label=element('strong','',chord.label);
     top.append(label,element('span','brightness-action',changed?(dir===1?'↑ Brighter':'↓ Darker'):(dir===1?'Bright limit':'Dark limit')));
-    const spectrum=element('div','brightness-spectrum'),abbr=['Loc','Phr','Aeo','Dor','Mix','Ion','Lyd'];
-    T.MODES.filter(x=>x.rank).forEach(mode=>{
+    const spectrum=element('div','brightness-spectrum');
+    T.MODES.filter(x=>x.rank).sort((a,b)=>b.rank-a.rank).forEach(mode=>{
       const match=profile.matches.some(x=>x.rank===mode.rank),cell=element('div','brightness-step'+(match?' matched':'')+(match&&!profile.exact?' approximate':''));
       const swatch=element('span','brightness-swatch');swatch.style.setProperty('--mode-colour',mode.colour);
       swatch.append(element('i'));
-      cell.append(swatch,element('span','brightness-mode',abbr[mode.rank-1]));cell.title=mode.name+(match?(profile.exact?' · matching shape':' · nearest shape'):'');spectrum.append(cell);
+      cell.append(swatch,element('span','brightness-mode',mode.name.split(' (')[0]));cell.title=mode.name+(match?(profile.exact?' · matching shape':' · nearest shape'):'');spectrum.append(cell);
     });
-    const axes=element('div','brightness-axes');axes.append(element('span','','Dark'),element('span','','Bright'));
     const names=profile.matches.map(x=>x.name.split(' (')[0]).join(' · ');
-    const match=element('div','brightness-matches',(profile.exact?'Fits: ':'Nearest: ')+names);
-    overlay.append(top,axes,spectrum,match);overlay.hidden=false;
+    const match=element('div','brightness-matches',profile.exact?'Matching '+(profile.matches.length===1?'mode':'modes'):'Nearest matches');
+    match.append(element('span','brightness-match-sr',': '+names));
+    overlay.append(top,element('div','brightness-axis','↑ Bright'),spectrum,element('div','brightness-axis','↓ Dark'),match);overlay.hidden=false;
     const w=overlay.offsetWidth,h=overlay.offsetHeight,rect=anchor?.getBoundingClientRect();
-    const x=rect?rect.left+rect.width/2:window.innerWidth/2;
-    const y=rect?(dir===1?rect.bottom+6:rect.top-h-6):(window.innerHeight-h)/2;
-    overlay.style.left=Math.max(8,Math.min(window.innerWidth-w-8,x-w/2))+'px';
+    const grid=$('chord-matrix').getBoundingClientRect();
+    // Align the vertical spectrum beside the active column, keeping its arrows visible.
+    const x=rect?(rect.right+w+8<=window.innerWidth?rect.right+6:rect.left-w-6):(window.innerWidth-w)/2;
+    const y=grid.top+(grid.height-h)/2;
+    overlay.style.left=Math.max(8,Math.min(window.innerWidth-w-8,x))+'px';
     overlay.style.top=Math.max(8,Math.min(window.innerHeight-h-8,y))+'px';
     clearTimeout(brightnessTimer);brightnessTimer=setTimeout(hideBrightness,3000);
   }

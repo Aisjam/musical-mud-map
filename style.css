@@ -71,26 +71,29 @@
  .layer-name{display:none}.layer-label .arrow{width:17px}
 }
 
-/* A transient, non-blocking view of the chord's modal brightness. */
+/* A transient vertical scale, aligned with the direction of the chord arrows. */
 .arrow.vertical.at-limit{opacity:.35}
 .arrow.vertical.at-limit:hover{opacity:.8}
-.brightness-overlay{position:fixed;z-index:12;width:min(340px,calc(100vw - 16px));padding:10px 12px;border:1px solid #ccd8cf;border-radius:10px;background:#fff;box-shadow:0 8px 26px #1f332745;color:var(--ink);pointer-events:none}
-.brightness-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
-.brightness-heading strong{font-size:16px;color:var(--green);line-height:1.1}
-.brightness-action{font-size:12px;color:var(--muted);font-weight:700}
-.brightness-axes{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-weight:650;margin-bottom:4px;line-height:1}
-.brightness-spectrum{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.brightness-step{min-width:0;text-align:center}
-.brightness-swatch{height:18px;display:grid;place-items:center;background:var(--mode-colour);border-radius:3px;border:1px solid transparent;opacity:.38}
+.brightness-overlay{position:fixed;z-index:12;width:min(156px,calc(100vw - 16px));padding:9px 10px;border:1px solid #ccd8cf;border-radius:10px;background:#fff;box-shadow:0 8px 26px #1f332745;color:var(--ink);pointer-events:none}
+.brightness-heading{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:0 0 7px}
+.brightness-heading strong{font-size:15px;color:var(--green);line-height:1.1;overflow-wrap:anywhere}
+.brightness-action{font-size:10px;color:var(--muted);font-weight:700}
+.brightness-axis{font-size:10px;color:var(--muted);font-weight:700;margin:3px 0;line-height:1.1}
+.brightness-spectrum{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));gap:3px}
+.brightness-step{min-width:0;display:grid;grid-template-columns:24px minmax(0,1fr);gap:7px;align-items:center;padding:1px 2px;border-radius:4px}
+.brightness-swatch{height:15px;display:grid;place-items:center;background:var(--mode-colour);border-radius:3px;border:1px solid transparent;opacity:.44}
 .brightness-swatch i{display:none;width:6px;height:6px;border-radius:50%;background:white;box-shadow:0 0 0 1px #23362d80}
+.brightness-step.matched{background:#edf5ed}
 .brightness-step.matched .brightness-swatch{opacity:1;outline:2px solid var(--ink);outline-offset:1px}
 .brightness-step.matched .brightness-swatch i{display:block}
 .brightness-step.approximate .brightness-swatch{outline-style:dashed}
-.brightness-mode{display:block;font-size:9px;font-weight:500;color:var(--muted);margin-top:4px;line-height:1}
+.brightness-mode{font-size:11px;font-weight:500;color:var(--muted);line-height:1.1}
 .brightness-step.matched .brightness-mode{font-weight:800;color:var(--ink)}
-.brightness-matches{font-size:10px;line-height:1.25;color:var(--muted);margin-top:6px}
+.brightness-matches{font-size:10px;line-height:1.2;color:var(--muted);margin-top:5px}
+.brightness-match-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (orientation:landscape) and (max-height:520px){
- .brightness-overlay{width:min(310px,calc(100vw - 16px));padding:7px 9px;border-radius:7px}
- .brightness-heading{margin-bottom:3px}.brightness-heading strong{font-size:14px}.brightness-action{font-size:11px}
- .brightness-swatch{height:14px}.brightness-mode{margin-top:3px;font-size:9px}.brightness-matches{margin-top:4px;font-size:10px}
+ .brightness-overlay{width:min(140px,calc(100vw - 16px));padding:7px 8px;border-radius:7px}
+ .brightness-heading{margin-bottom:5px}.brightness-heading strong{font-size:14px}.brightness-action{font-size:10px}
+ .brightness-spectrum{gap:2px}.brightness-step{grid-template-columns:20px 1fr;gap:5px;padding:0 2px}
+ .brightness-swatch{height:14px}.brightness-mode{font-size:10px}.brightness-axis{font-size:10px;margin:3px 0}.brightness-matches{margin-top:4px;font-size:10px}
 }

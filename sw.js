@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='musical-mud-map-v1.2.1';
-const FILES=['./','./index.html','./style.css?v=1.2.1','./theory.js?v=1.2.1','./app.js?v=1.2.1','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE='musical-mud-map-v1.2.2';
+const FILES=['./','./index.html','./style.css?v=1.2.2','./theory.js?v=1.2.2','./app.js?v=1.2.2','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
 });
