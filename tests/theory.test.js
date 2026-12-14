@@ -33,3 +33,38 @@ test('invalid persisted map data is repaired',()=>{
   const a=T.validateMap({tonic:99,mode:'bad',colours:[0,0],layers:[2,2,99]});
   assert.equal(a.tonic,0);assert.equal(a.mode,'ionian');assert.deepEqual(a.layers,[0,2]);assert.deepEqual(a.colours,[3,6]);
 });
+test('brightness arrows keep a fixed root and change chord quality monotonically',()=>{
+  const a=map(0,'dorianb2');
+  let current=T.chord(a,0);
+  assert.equal(current.label,'Cm7');
+  const brighter=T.brightnessStep(a,0,1);
+  assert(brighter);a.variants[0]=brighter.variant;
+  assert.equal(T.chord(a,0).label,'C7');
+  assert.equal(T.chord(a,0).root,current.root);
+  a.variants[0]=T.brightnessStep(a,0,1).variant;
+  assert.equal(T.chord(a,0).label,'Cmaj7');
+  assert.equal(T.brightnessStep(a,0,1),null);
+  a.variants[0]=T.brightnessStep(a,0,-1).variant;
+  assert.equal(T.chord(a,0).label,'C7');
+  a.variants[0]=T.brightnessStep(a,0,-1).variant;
+  assert.equal(T.chord(a,0).label,'Cm7');
+  a.variants[0]=T.brightnessStep(a,0,-1).variant;
+  assert.equal(T.chord(a,0).label,'Cm7♭5');
+  assert.equal(T.brightnessStep(a,0,-1),null);
+  assert.equal(T.chord(a,1).label,'C#maj7♯5');
+});
+test('brightness candidates preserve layer count and only move non-root notes in the intended direction',()=>{
+  for(const mode of T.MODES)for(let degree=0;degree<7;degree++)for(const layers of [[0,2,4,6],[0,1,3,5,8],[0,2]]){
+    const a=map(7,mode.id,layers);
+    const orig=T.chordTones(a,degree);
+    for(const dir of [-1,1]){
+      const step=T.brightnessStep(a,degree,dir);
+      if(step){
+        assert.equal(step.tones[0],orig[0]);
+        assert.equal(step.tones.length,orig.length);
+        assert(step.tones.every((n,i)=>(n-orig[i])*dir>=0));
+        assert(step.tones.some((n,i)=>n!==orig[i]));
+      }
+    }
+  }
+});

@@ -1,7 +1,6 @@
 (function(){
   'use strict';
-  const T=window.MudTheory,$=id=>document.getElementById(id);
-  const KEY='musical-mud-map-v1';
+  const T=window.MudTheory,$=id=>document.getElementById(id),KEY='musical-mud-map-v1';
   const id=()=>window.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
   const createMap=(name,tonic=0,mode='dorianb2')=>T.validateMap({id:id(),name,tonic,mode,colours:T.autoColours(mode),layers:[0,2,4,6]});
   function defaults(){const a=createMap('Map A',0,'dorianb2'),b=createMap('Map B',0,'dorian');return {maps:[a,b],active:a.id,compare:b.id}}
@@ -16,20 +15,18 @@
     }catch(e){}
     return defaults();
   }
-  let state=load(),selected=-1,context=null,installPrompt=null;
+  let state=load(),selected=0,context=null,installPrompt=null;
   const current=()=>state.maps.find(m=>m.id===state.active)||state.maps[0];
+  const clearVariants=m=>{m.variants=Array(7).fill(null)};
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('save-status').textContent='Saved on this device'}catch{$('save-status').textContent='Storage unavailable; changes are temporary'}}
   function element(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
-  function button(cls,text,fn){const n=element('button',cls,text);n.type='button';n.addEventListener('click',fn);return n}
-  function option(select,val,text){const n=element('option','',text);n.value=String(val);select.append(n);return n}
-  function fill(select,items,value){select.replaceChildren();items.forEach(([v,t])=>option(select,v,t));select.value=String(value)}
-  function mutate(fn){fn(current());selected=-1;save();render()}
+  function button(cls,text,fn,label){const n=element('button',cls,text);n.type='button';n.addEventListener('click',fn);if(label){n.setAttribute('aria-label',label);n.title=label}return n}
+  function fill(select,items,value){select.replaceChildren();items.forEach(([v,t])=>{const n=element('option','',t);n.value=String(v);select.append(n)});select.value=String(value)}
+  function mutate(fn){fn(current());save();render()}
   async function play(midis,{arpeggio=false}={}){
     try{
-      const Audio=window.AudioContext||window.webkitAudioContext;
-      if(!Audio)return;
-      context=context||new Audio();
-      if(context.state==='suspended')await context.resume();
+      const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+      context=context||new Audio();if(context.state==='suspended')await context.resume();
       const now=context.currentTime+.015;
       midis.forEach((m,i)=>{
         const time=now+(arpeggio?i*.19:0),osc=context.createOscillator(),gain=context.createGain();
@@ -40,127 +37,145 @@
       })
     }catch(e){console.warn('Audio unavailable',e)}
   }
-  function flash(node){node.classList.add('sounding');window.setTimeout(()=>node.classList.remove('sounding'),320)}
-  function goMap(m){state.active=m.id;if(state.compare===m.id)state.compare=state.maps.find(a=>a.id!==m.id)?.id;selected=-1;save();render()}
+  function flash(n){n.classList.add('sounding');setTimeout(()=>n.classList.remove('sounding'),320)}
+  function goMap(m){state.active=m.id;if(state.compare===m.id)state.compare=state.maps.find(a=>a.id!==m.id)?.id;selected=0;save();render()}
   function addMap(copy=false){
     if(state.maps.length>=24)return;
-    const m=current(),s=copy?T.validateMap({...m,id:id(),name:m.name.slice(0,25)+' copy',colours:[...m.colours],layers:[...m.layers]}):createMap('Map '+String.fromCharCode(65+state.maps.length),m.tonic,m.mode==='dorian'?'dorianb2':'dorian');
+    const m=current(),name='Map '+String.fromCharCode(65+state.maps.length);
+    const s=copy?T.validateMap({...m,id:id(),name:m.name.slice(0,25)+' copy',colours:[...m.colours],layers:[...m.layers]}):createMap(name,m.tonic,m.mode==='dorian'?'dorianb2':'dorian');
     state.maps.push(s);state.compare=m.id;goMap(s);
   }
-  function renderTabs(){
-    const a=current(),tabs=$('map-tabs');tabs.replaceChildren();
-    state.maps.forEach(m=>{
-      const b=button('tab'+(a.id===m.id?' active':''),m.name||'Untitled',()=>goMap(m));b.setAttribute('aria-pressed',String(a.id===m.id));b.append(element('small','',T.note(m.tonic)+' · '+T.mode(m.mode).name));tabs.append(b);
-    });
-    $('delete-map').disabled=state.maps.length===1;
+  function renderPicker(){
+    const m=current();fill($('map-select'),state.maps.map(x=>[x.id,x.name||'Untitled']),m.id);
     $('add-map').disabled=$('duplicate').disabled=state.maps.length>=24;
+    $('delete-map').disabled=state.maps.length===1;
   }
   function render(){
     const m=current(),notes=T.pitches(m);
-    renderTabs();
-    $('map-name').value=m.name;
-    $('tonic').value=m.tonic;$('scale').value=m.mode;
-    $('scale-formula').textContent=T.note(m.tonic)+' · '+T.mode(m.mode).name+'  /  '+T.formula(m.mode);
-    const lane=$('pitch-lane');lane.replaceChildren();
-    for(let i=0;i<12;i++){
-      const pc=T.mod(m.tonic+i),di=notes.indexOf(pc),k=T.kind(m,pc);
-      const b=button('pitch '+k,T.note(pc),()=>{play([60+m.tonic+i]);flash(b)});
-      b.setAttribute('aria-label',T.note(pc)+', '+k+', play note');
-      b.append(element('small','',di<0?'—':di===0?'1 · home':String(di+1)));
-      lane.append(b);
-    }
+    renderPicker();
+    $('map-name').value=m.name;$('tonic').value=m.tonic;$('scale').value=m.mode;
     const choices=notes.slice(1).map((pc,i)=>[i+1,T.note(pc)]);
     fill($('colour-one'),choices.filter(([v])=>v!==m.colours[1]),m.colours[0]);
     fill($('colour-two'),choices.filter(([v])=>v!==m.colours[0]),m.colours[1]);
-    renderMatrix();renderBridge();renderModes();
+    renderMatrix();renderKeyboard();renderBridge();
   }
+  function selectChord(i,preview=true){selected=i;if(preview)play(T.chord(current(),i).tones);renderMatrix();renderKeyboard()}
+  function layerTarget(map,offset,dir){
+    if(offset===0)return null;
+    const next=offset+dir;
+    return next>=1&&next<=14&&!map.layers.includes(next)?next:null;
+  }
+  function shiftLayer(offset,dir){
+    if(offset===0){mutate(m=>{m.tonic=T.mod(m.tonic+dir)});play(T.chord(current(),selected).tones);return}
+    const next=layerTarget(current(),offset,dir);if(next===null)return;
+    mutate(m=>{m.layers=m.layers.map(x=>x===offset?next:x).sort((a,b)=>a-b);clearVariants(m)});
+    play(T.chord(current(),selected).tones);
+  }
+  function brighten(i,dir){
+    const m=current(),next=T.brightnessStep(m,i,dir);if(!next)return;
+    m.variants[i]=next.variant;selected=i;save();render();play(T.chord(m,i).tones);
+  }
+  function toneKind(m,pc){const k=T.kind(m,pc);return k==='outside'?'altered':k}
   function renderMatrix(){
-    const m=current(),matrix=element('div','matrix');
-    const wrap=$('chord-matrix');wrap.replaceChildren(matrix);
-    const offsets=[...m.layers].sort((a,b)=>b-a);
-    offsets.forEach(offset=>{
-      let label=element('div','layer-label');
-      if(offset===0){label.classList.add('root-label');label.textContent='0 · Root'}
-      else{
-        const sel=element('select');sel.setAttribute('aria-label','Offset for layer +'+offset);
-        fill(sel,Array.from({length:14},(_,i)=>i+1).filter(n=>n===offset||!m.layers.includes(n)).map(n=>[n,'+'+n]),offset);
-        sel.onchange=()=>mutate(a=>{a.layers=a.layers.map(o=>o===offset?Number(sel.value):o).sort((a,b)=>a-b)});
-        const del=button('ghost remove-layer','×',()=>mutate(a=>{a.layers=a.layers.filter(o=>o!==offset)}));del.setAttribute('aria-label','Remove layer +'+offset);
-        label.append(sel,del);
+    const m=current(),matrix=$('chord-matrix');matrix.replaceChildren();
+    matrix.style.setProperty('--layers',m.layers.length);
+    const offsets=[...m.layers].sort((a,b)=>b-a),chords=Array.from({length:7},(_,i)=>T.chord(m,i));
+    const arrowRow=dir=>{
+      matrix.append(element('div'));
+      for(let i=0;i<7;i++){
+        const b=button('arrow vertical'+(i===selected?' selected-arrow':''),dir===1?'↑':'↓',()=>brighten(i,dir),(dir===1?'Brighten ':'Darken ')+chords[i].label);
+        b.disabled=!T.brightnessStep(m,i,dir);matrix.append(b);
       }
-      matrix.append(label);
-      for(let root=0;root<7;root++){
-        const midi=T.degreeMidi(m,root+offset),pc=T.mod(midi);
-        const b=button('map-note '+T.kind(m,pc)+(selected===root?' selected':''),T.note(pc),()=>{play([midi]);flash(b)});
-        b.append(element('small','',String(Math.floor(midi/12)-1)));
-        b.setAttribute('aria-label','Play '+T.note(pc)+(Math.floor(midi/12)-1)+', layer '+offset);
-        matrix.append(b);
+      matrix.append(element('div'));
+    };
+    arrowRow(1);
+    offsets.forEach(o=>{
+      const label=element('div','layer-label'),info=element('div','layer-info');
+      info.append(element('span','layer-offset',o===0?'0':'+'+o),element('span','layer-name',({0:'Root',2:'Third',4:'Fifth',6:'Seventh',8:'Ninth',10:'Eleventh',12:'Thirteenth'})[o]||'Layer'));
+      if(o!==0){const remove=button('remove-layer','×',()=>mutate(x=>{x.layers=x.layers.filter(n=>n!==o);clearVariants(x)}),'Remove layer +'+o);label.append(remove)}
+      const left=button('arrow','‹',()=>shiftLayer(o,-1),o===0?'Transpose map down one semitone':'Shift layer +'+o+' left one scale degree');
+      if(o!==0)left.disabled=layerTarget(m,o,-1)===null;
+      label.append(info,left);matrix.append(label);
+      for(let i=0;i<7;i++){
+        const index=m.layers.indexOf(o),midi=chords[i].tones[index],pc=T.mod(midi);
+        const b=button('map-note '+toneKind(m,pc)+(i===selected?' selected':''),T.note(pc),()=>{selected=i;play([midi]);renderMatrix();renderKeyboard()},'Play '+T.note(pc)+(Math.floor(midi/12)-1)+' in '+chords[i].label);
+        b.append(element('small','',String(Math.floor(midi/12)-1)));matrix.append(b);
       }
+      const right=button('arrow','›',()=>shiftLayer(o,1),o===0?'Transpose map up one semitone':'Shift layer +'+o+' right one scale degree');
+      if(o!==0)right.disabled=layerTarget(m,o,1)===null;matrix.append(right);
     });
-    matrix.append(element('div','layer-label root-label','Play chord'));
-    for(let root=0;root<7;root++){
-      const c=T.chord(m,root),b=button('chord-btn'+(selected===root?' selected':''),'▶ '+c.label,()=>{selected=root;play(c.tones);renderMatrix()});
-      b.title=c.tones.map(n=>T.note(n)+(Math.floor(n/12)-1)).join(' · ');b.setAttribute('aria-label','Play '+c.label+' '+b.title);
-      matrix.append(b);
-    }
+    arrowRow(-1);
+    matrix.append(element('div','layer-info','Chord'));
+    chords.forEach((c,i)=>{
+      const b=button('chord-btn'+(i===selected?' selected':'')+(m.variants[i]?' modified':''),c.label,()=>selectChord(i),'Select and play '+c.label);
+      b.setAttribute('aria-pressed',String(i===selected));matrix.append(b);
+    });
+    matrix.append(element('div'));
     $('add-layer').disabled=m.layers.length>=7;
+    $('reset-chord').disabled=!m.variants[selected];
+  }
+  function renderKeyboard(){
+    const m=current(),chord=T.chord(m,selected),keyboard=$('keyboard'),white=[0,2,4,5,7,9,11],black=[1,3,6,8,10];
+    $('selection-title').textContent=chord.label;
+    $('selection-notes').textContent=chord.tones.map(T.note).join(' · ');
+    keyboard.replaceChildren();
+    const makeKey=(pc,isBlack)=>{
+      const chordTone=chord.pcs.includes(pc),kind=T.kind(m,pc)==='outside'&&chordTone?'altered':T.kind(m,pc);
+      const b=button('piano-key '+kind+(chordTone?' chord-tone':'')+(isBlack?' black':''),T.note(pc),()=>{
+        const midi=chord.tones.find(n=>T.mod(n)===pc)||60+pc;
+        play([midi]);flash(b)
+      },'Play '+T.note(pc)+(chordTone?', selected chord tone':''));
+      return b;
+    };
+    white.forEach(pc=>keyboard.append(makeKey(pc,false)));
+    black.forEach(pc=>{const b=makeKey(pc,true);const prev=white.filter(n=>n<pc).length;b.style.setProperty('--left',100*prev/7+'%');keyboard.append(b)});
   }
   function renderBridge(){
     const m=current(),others=state.maps.filter(x=>x.id!==m.id),sel=$('compare-map'),container=$('bridge');
     container.replaceChildren();
     if(!others.length){
       fill(sel,[['','No other maps']],'');sel.disabled=true;
-      const box=element('div','empty');box.append(element('p','','Create a second map to look for a musical connection.'),button('outline','＋ Map',()=>addMap()));container.append(box);return;
+      const box=element('div','empty');box.append(element('p','','Create another map to find common notes and chords.'),button('','＋ Map',()=>addMap()));container.append(box);return;
     }
     sel.disabled=false;if(!others.some(a=>a.id===state.compare))state.compare=others[0].id;
-    const b=others.find(a=>a.id===state.compare);
-    fill(sel,others.map(x=>[x.id,x.name+' · '+T.note(x.tonic)+' '+T.mode(x.mode).name]),b.id);
+    const b=others.find(a=>a.id===state.compare);fill(sel,others.map(x=>[x.id,x.name+' · '+T.note(x.tonic)+' '+T.mode(x.mode).name]),b.id);
     const comp=T.bridges(m,b);
     [m,b].forEach(map=>{
       const label=element('div','bridge-title');label.append(element('strong','',map.name||'Untitled'),element('span','',T.note(map.tonic)+' '+T.mode(map.mode).name));container.append(label);
       const lane=element('div','bridge-lane');
       for(let pc=0;pc<12;pc++){
-        const k=T.kind(map,pc);const n=button('pitch '+k+(comp.notes.includes(pc)?' shared':'')+(k==='outside'?' absent':''),T.note(pc),()=>{play([60+pc]);flash(n)});
-        n.title=T.note(pc)+(comp.notes.includes(pc)?' · shared':'');n.setAttribute('aria-label',n.title+' in '+map.name);lane.append(n);
+        const n=button(T.kind(map,pc)+(comp.notes.includes(pc)?' shared':''),T.note(pc),()=>{play([60+pc]);flash(n)},T.note(pc)+(comp.notes.includes(pc)?' · shared':'')+' in '+map.name);lane.append(n);
       }
       container.append(lane);
     });
-    const summary=element('div','bridge-summary');
-    const title=element('h3','',comp.notes.length+' / 7 shared notes');summary.append(title);
-    const chips=element('div','chips');
-    comp.notes.forEach(pc=>chips.append(button('',T.note(pc),()=>play([60+pc]))));summary.append(chips);
+    const summary=element('div','bridge-summary');summary.append(element('h3','',comp.notes.length+' / 7 shared scale notes'));
+    const chips=element('div','chips');comp.notes.forEach(pc=>chips.append(button('',T.note(pc),()=>play([60+pc]))));summary.append(chips);
     summary.append(element('h3','',comp.chords.length+' shared chord'+(comp.chords.length===1?'':'s')));
-    if(!comp.chords.length)summary.append(element('p','','No identical chord pitch sets with these layers. Try a simpler chord stack or another mode.'));
+    if(!comp.chords.length)summary.append(element('p','','No matching chord pitch sets. Try a different mode, or brighten/darken a chord.'));
     else{
       const list=element('div','shared-chords');
-      comp.chords.forEach(x=>{const label=x.a.label===x.b.label?x.a.label:x.a.label+' ↔ '+x.b.label;const btn=button('','▶ '+label,()=>play(x.a.tones));btn.append(element('span','',x.a.pcs.map(T.note).join(' · ')));list.append(btn)});
-      summary.append(list);
+      comp.chords.forEach(x=>{const label=x.a.label===x.b.label?x.a.label:x.a.label+' ↔ '+x.b.label;const btn=button('','▶ '+label,()=>play(x.a.tones));btn.append(element('span','',x.a.pcs.map(T.note).join(' · ')));list.append(btn)});summary.append(list);
     }
     container.append(summary);
   }
-  function renderModes(){
-    const m=current(),list=$('mode-list');list.replaceChildren();
-    T.MODES.filter(x=>x.rank).forEach(x=>{
-      const b=button('mode-row'+(m.mode===x.id?' active':''),'',()=>mutate(a=>{a.mode=x.id;a.colours=T.autoColours(x.id)}));
-      b.style.setProperty('--swatch',x.colour);b.append(element('span','mode-swatch'),element('span','',x.name),element('span','',''+x.rank+'/7'));b.setAttribute('aria-pressed',String(m.mode===x.id));list.append(b);
-    });
-  }
   fill($('tonic'),T.NOTES.map((n,i)=>[i,n]),0);fill($('scale'),T.MODES.map(x=>[x.id,x.name]),'dorianb2');
-  $('map-name').oninput=e=>{current().name=e.target.value;save();renderTabs();renderBridge()};
+  $('map-select').onchange=e=>goMap(state.maps.find(m=>m.id===e.target.value));
+  $('map-name').oninput=e=>{current().name=e.target.value;save();renderPicker();renderBridge()};
   $('tonic').onchange=e=>mutate(m=>{m.tonic=Number(e.target.value)});
-  $('scale').onchange=e=>mutate(m=>{m.mode=e.target.value;m.colours=T.autoColours(m.mode)});
+  $('scale').onchange=e=>mutate(m=>{m.mode=e.target.value;m.colours=T.autoColours(m.mode);clearVariants(m)});
   $('colour-one').onchange=e=>mutate(m=>{m.colours[0]=Number(e.target.value)});
   $('colour-two').onchange=e=>mutate(m=>{m.colours[1]=Number(e.target.value)});
   $('auto-core').onclick=()=>mutate(m=>{m.colours=T.autoColours(m.mode)});
-  $('random').onclick=()=>mutate(m=>{m.tonic=Math.floor(Math.random()*12);m.mode=T.MODES[Math.floor(Math.random()*T.MODES.length)].id;m.colours=T.autoColours(m.mode)});
-  $('add-map').onclick=()=>addMap();
-  $('duplicate').onclick=()=>addMap(true);
+  $('random').onclick=()=>mutate(m=>{m.tonic=Math.floor(Math.random()*12);m.mode=T.MODES[Math.floor(Math.random()*T.MODES.length)].id;m.colours=T.autoColours(m.mode);clearVariants(m)});
+  $('add-map').onclick=()=>addMap();$('duplicate').onclick=()=>addMap(true);
   $('delete-map').onclick=()=>{if(state.maps.length<2)return;state.maps=state.maps.filter(m=>m.id!==state.active);goMap(state.maps[0])};
   $('play-scale').onclick=()=>play(Array.from({length:8},(_,i)=>T.degreeMidi(current(),i)),{arpeggio:true});
-  $('add-layer').onclick=()=>mutate(m=>{let n=Math.max(...m.layers)+2;if(n>14||m.layers.includes(n))n=Array.from({length:14},(_,i)=>i+1).find(i=>!m.layers.includes(i));if(m.layers.length<7&&n)m.layers.push(n)});
-  $('reset-layers').onclick=()=>mutate(m=>{m.layers=[0,2,4,6]});
+  $('play-chord').onclick=()=>play(T.chord(current(),selected).tones);
+  $('reset-chord').onclick=()=>mutate(m=>{m.variants[selected]=null});
+  $('add-layer').onclick=()=>mutate(m=>{let n=Math.max(...m.layers)+2;if(n>14||m.layers.includes(n))n=Array.from({length:14},(_,i)=>i+1).find(i=>!m.layers.includes(i));if(m.layers.length<7&&n){m.layers.push(n);m.layers.sort((a,b)=>a-b);clearVariants(m)}});
+  $('reset-layers').onclick=()=>mutate(m=>{m.layers=[0,2,4,6];clearVariants(m)});
   $('compare-map').onchange=e=>{state.compare=e.target.value;save();renderBridge()};
-  $('help').onclick=()=>$('guide').showModal();
+  $('settings').onclick=()=>$('settings-dialog').showModal();$('compare').onclick=()=>$('bridge-dialog').showModal();$('help').onclick=()=>$('guide').showModal();
   document.querySelectorAll('.close-dialog').forEach(b=>b.onclick=()=>b.closest('dialog').close());
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
   window.addEventListener('appinstalled',()=>{installPrompt=null;$('install').hidden=true});

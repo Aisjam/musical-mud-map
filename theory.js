@@ -58,8 +58,26 @@
     '0,4,6,10':'7♭5','0,4,6,11':'maj7♭5','0,2,7,10':'7sus2','0,5,7,10':'7sus4',
     '0,4,7,9':'6','0,3,7,9':'m6','0,4,7,10,2':'9'
   };
+  function chordTones(map,rootDegree,variant=map.variants?.[rootDegree]||null) {
+    const rootMidi=degreeMidi(map,rootDegree);
+    return variant
+      ? map.layers.map(offset=>rootMidi+mode(variant).steps[mod(offset,7)]+12*Math.floor(offset/7))
+      : map.layers.map(offset=>degreeMidi(map,rootDegree+offset));
+  }
+  function brightnessStep(map,rootDegree,direction) {
+    const current=chordTones(map,rootDegree);
+    // Parallel diatonic modes generate alternative voicings with the same root.
+    // Keep only candidates that move every affected tone in the requested direction.
+    const candidates=[null,...MODES.filter(m=>m.rank).map(m=>m.id)].map(variant=>{
+      const tones=chordTones(map,rootDegree,variant);
+      const delta=tones.map((n,i)=>(n-current[i])*direction);
+      return {variant,tones,delta,distance:delta.reduce((a,b)=>a+b,0)};
+    }).filter(c=>c.distance>0&&c.delta.every(d=>d>=0));
+    candidates.sort((a,b)=>a.distance-b.distance);
+    return candidates[0]||null;
+  }
   function chord(map,rootDegree) {
-    const tones=map.layers.map(offset=>degreeMidi(map,rootDegree+offset));
+    const tones=chordTones(map,rootDegree);
     const root=mod(tones[0]);
     const iv=[...new Set(tones.map(n=>mod(n-root)))].sort((a,b)=>a-b);
     const key=iv.join(',');
@@ -85,9 +103,10 @@
     const md=mode(m.mode).id;
     const colours=Array.isArray(m.colours)&&m.colours.length===2&&new Set(m.colours).size===2&&m.colours.every(i=>Number.isInteger(i)&&i>=1&&i<=6)?m.colours:autoColours(md);
     const layers=Array.isArray(m.layers)?[0,...new Set(m.layers.filter(i=>Number.isInteger(i)&&i>0&&i<=14))].slice(0,7):[0,2,4,6];
-    return {id:typeof m.id==='string'&&m.id?m.id:'map-'+index,name:typeof m.name==='string'?m.name.slice(0,32):'Map '+(index+1),tonic,mode:md,colours,layers};
+    const variants=Array.from({length:7},(_,i)=>MODES.some(x=>x.rank&&x.id===m.variants?.[i])?m.variants[i]:null);
+    return {variants,id:typeof m.id==='string'&&m.id?m.id:'map-'+index,name:typeof m.name==='string'?m.name.slice(0,32):'Map '+(index+1),tonic,mode:md,colours,layers};
   }
-  const api={NOTES,MODES,mod,mode,note,pitches,degreeMidi,formula,autoColours,kind,chord,bridges,validateMap};
+  const api={NOTES,MODES,mod,mode,note,pitches,degreeMidi,formula,autoColours,kind,chordTones,brightnessStep,chord,bridges,validateMap};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.MudTheory=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

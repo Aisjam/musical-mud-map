@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#12191b">
-  <meta name="description" content="A visual music theory playground. Build scales, stack chords, and find bridges between musical territories.">
+  <meta name="theme-color" content="#142522">
+  <meta name="description" content="Build scales, stack chords, and find musical bridges.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mud Map">
   <title>Musical Mud Map</title>
@@ -16,60 +16,64 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <header class="top">
-    <div class="brand"><img src="./icons/icon-192.png" alt="" width="44" height="44"><div><h1>Musical Mud Map<span>.</span></h1><p>Explore music, don't memorise it.</p></div></div>
-    <div class="header-actions"><button id="help" class="ghost" type="button" aria-label="How to use">? <span class="wide">Guide</span></button><button id="install" class="outline" type="button">↓ <span>Install</span></button></div>
-  </header>
-  <main>
-    <section class="toolbar" aria-label="Saved maps">
-      <div id="map-tabs" class="map-tabs"></div><button id="add-map" class="primary" type="button">＋ Map</button>
+  <main class="app">
+    <header class="top">
+      <a class="brand" href="./"><img src="./icons/icon-192.png" alt="" width="32" height="32"><h1>Musical Mud Map<span>.</span></h1></a>
+      <div class="header-actions"><button id="help" type="button" class="icon-button" aria-label="Guide" title="Guide">?</button><button id="install" class="icon-button" type="button" aria-label="Install app" title="Install app">↓</button><button id="settings" class="icon-button" type="button" aria-label="Map settings" title="Map settings">⚙</button></div>
+    </header>
+
+    <section class="toolbar" aria-label="Map and scale controls">
+      <div class="map-picker"><label for="map-select">Map</label><div class="inline"><select id="map-select"></select><button id="add-map" type="button" aria-label="Add map" title="Add map">＋</button></div></div>
+      <div class="tonic-picker"><label for="tonic">Tonic</label><select id="tonic"></select></div>
+      <div class="scale-picker"><label for="scale">Scale / mode</label><select id="scale"></select></div>
+      <div class="toolbar-actions"><button id="play-scale" class="primary" type="button" title="Play scale"><span>▶</span> Scale</button><button id="compare" type="button" title="Compare maps">⇄ <span>Bridge</span></button></div>
     </section>
-    <div class="workspace">
-      <div class="main-stack">
-        <section class="panel controls">
-          <div><label for="map-name">Map name</label><input id="map-name" maxlength="32" autocomplete="off"></div>
-          <div><label for="tonic">Tonic</label><select id="tonic"></select></div>
-          <div><label for="scale">Scale / mode</label><select id="scale"></select></div>
-          <div class="map-actions"><button id="random" class="ghost" type="button" title="Random tonic and scale">⚄ Random</button><button id="duplicate" class="ghost" type="button">＋ Copy</button><button id="delete-map" class="ghost danger" type="button">Delete</button></div>
-        </section>
-        <section class="panel territory">
-          <div class="section-top"><div><h2>Musical territory</h2><p id="scale-formula"></p></div><button id="play-scale" class="primary" type="button">▶ Scale</button></div>
-          <div id="pitch-lane" class="pitch-lane" aria-label="Chromatic notes"></div>
-          <div class="legend"><span><i class="dot root"></i>Tonic</span><span><i class="dot core"></i>Core</span><span><i class="dot colour"></i>Colour</span><span><i class="dot outside"></i>Outside</span></div>
-          <div class="colour-controls"><div><strong>Choose two colour notes</strong><p>Leave five notes as your pentatonic spine.</p></div><select id="colour-one" aria-label="First colour note"></select><select id="colour-two" aria-label="Second colour note"></select><button id="auto-core" class="ghost" type="button">Reset</button></div>
-        </section>
-        <section class="panel chords">
-          <div class="section-top"><div><h2>Chord mud map</h2><p>Read across for melodies. Stack vertically for chords.</p></div><button id="add-layer" class="outline" type="button">＋ Layer</button></div>
-          <div id="chord-matrix" class="grid-scroll" role="region" aria-label="Stacked scale degree chord map"></div>
-          <div class="matrix-footer"><p>Offsets count scale degrees; +2 skips one scale note. Tap a note or chord to audition.</p><button id="reset-layers" type="button" class="ghost">Reset layers</button></div>
-        </section>
-      </div>
-      <aside class="side-stack">
-        <section class="panel compare">
-          <div class="section-top"><div><h2>Find a bridge</h2><p>Compare the notes and chords in two territories.</p></div></div>
-          <label for="compare-map">Connect to</label><select id="compare-map"></select>
-          <div id="bridge"></div>
-        </section>
-        <section class="panel spectrum">
-          <h2>Dark → bright</h2><p>Compare the seven diatonic modes from the same tonic.</p>
-          <div id="mode-list"></div>
-          <p class="note">Brightness describes the relative interval pattern, not a rule about emotion.</p>
-        </section>
-      </aside>
-    </div>
-    <footer><span>Made by <a href="https://aisjam.com.au">Aisjam</a> · <a href="https://github.com/Aisjam/musical-mud-map">Source on GitHub</a></span><span id="save-status" role="status">Saved on this device</span></footer>
+
+    <section class="mudmap" aria-labelledby="map-title">
+      <div class="map-heading"><h2 id="map-title">Chord mud map</h2><div class="inline"><button id="reset-layers" class="small ghost" type="button">Reset</button><button id="add-layer" class="small" type="button" title="Add a chord layer">＋ Layer</button></div></div>
+      <div id="chord-matrix" class="matrix" aria-label="Stacked chord map"></div>
+      <div class="legend" aria-label="Note colours"><span><i class="swatch tonic"></i>Tonic</span><span><i class="swatch core"></i>Core</span><span><i class="swatch colour"></i>Colour</span><span><i class="swatch altered"></i>Altered</span></div>
+    </section>
+
+    <section class="keyboard-panel" aria-labelledby="selection-title">
+      <div class="selection"><div class="selected-info"><h2 id="selection-title"></h2><span id="selection-notes"></span></div><div class="inline"><button class="small ghost" id="reset-chord" type="button">Reset chord</button><button id="play-chord" class="primary" type="button">▶ Chord</button></div></div>
+      <div id="keyboard" class="keyboard" aria-label="Colour-coded piano keyboard"></div>
+    </section>
+    <footer><span>← → Shift layer · ↑ ↓ Brighten / darken chord</span><a href="https://github.com/Aisjam/musical-mud-map" title="Source on GitHub">Aisjam / GitHub</a></footer>
   </main>
-  <dialog id="guide"><div class="dialog-content"><div class="section-top"><h2>How to use the mud map</h2><button class="ghost close-dialog" aria-label="Close" type="button">×</button></div>
-    <ol>
-      <li><strong>Choose a tonic.</strong> It's the note that feels like home.</li>
-      <li><strong>Pick a scale.</strong> The seven notes are your territory. Start with C Major or A Natural Minor to explore just the white keys.</li>
-      <li><strong>Choose your colour notes.</strong> Remove two non-tonic notes from the core; the five remaining notes are your pentatonic spine. The other two give your map its character. You can still play all seven.</li>
-      <li><strong>Stack layers.</strong> Offsets are counted within your seven-note scale. Stack 0, +2, +4 and +6 to build seventh chords, then experiment with different offsets.</li>
-      <li><strong>Find a bridge.</strong> Add another map, change its tonic or mode, then compare. Common notes or complete chords can provide continuity while you shift your musical territory; a shared chord alone does not guarantee a change of tonal centre.</li>
-    </ol>
-    <p>Notes are written with sharps like a tracker. The same pitch can have another name, e.g. C# and D♭. Complex chord shapes without a conventional label show their intervals instead.</p>
-    <button class="primary close-dialog" type="button">Start exploring</button>
-  </div></dialog>
-  <dialog id="install-guide"><div class="dialog-content"><div class="section-top"><h2>Install Musical Mud Map</h2><button class="ghost close-dialog" aria-label="Close" type="button">×</button></div><p>Keep the tool on your phone and use it offline after the first successful load.</p><ol><li><strong>iPhone / iPad:</strong> Open in Safari, tap Share, then Add to Home Screen.</li><li><strong>Android:</strong> Open in Chrome, tap the menu, then Install app or Add to Home screen.</li><li><strong>Desktop:</strong> Look for the install option in your browser's address bar or menu.</li></ol><p>If installation is unavailable, use the website directly.</p><button class="primary close-dialog" type="button">Done</button></div></dialog>
+
+  <dialog id="settings-dialog">
+    <div class="dialog-content">
+      <div class="dialog-head"><h2>Map settings</h2><button class="icon-button close-dialog" type="button" aria-label="Close">×</button></div>
+      <label for="map-name">Map name</label><input id="map-name" maxlength="32" autocomplete="off">
+      <div class="settings-row"><div><label for="colour-one">Colour note 1</label><select id="colour-one"></select></div><div><label for="colour-two">Colour note 2</label><select id="colour-two"></select></div><button class="small ghost" id="auto-core" type="button">Reset</button></div>
+      <p>The other five scale notes form the pentatonic spine.</p>
+      <div class="settings-actions"><button id="random" type="button">⚄ Random</button><button id="duplicate" type="button">Copy map</button><button id="delete-map" class="danger" type="button">Delete map</button></div>
+      <p id="save-status" role="status">Saved on this device</p>
+    </div>
+  </dialog>
+  <dialog id="bridge-dialog">
+    <div class="dialog-content">
+      <div class="dialog-head"><h2>Find a bridge</h2><button class="icon-button close-dialog" type="button" aria-label="Close">×</button></div>
+      <label for="compare-map">Connect to</label><select id="compare-map"></select>
+      <div id="bridge"></div>
+    </div>
+  </dialog>
+  <dialog id="guide">
+    <div class="dialog-content">
+      <div class="dialog-head"><h2>How to use the mud map</h2><button class="icon-button close-dialog" aria-label="Close" type="button">×</button></div>
+      <ol>
+        <li>Choose a tonic and scale. Green notes are your core; amber notes are the two colour notes. Change the colour notes in Map settings.</li>
+        <li>Each horizontal row is a scale layer. Shift it left or right to change its offset in scale degrees. The root arrows transpose the entire map by a semitone.</li>
+        <li>Each vertical column is a chord. Tap its name to select and hear it, or tap a note to hear that note.</li>
+        <li>Use ↑ to brighten a chord or ↓ to darken it. The root stays fixed; the tool raises or lowers one or more chord tones to a nearby parallel diatonic shape. Purple indicates notes outside the original scale.</li>
+        <li>The keyboard shows the selected chord (outlined keys), alongside the scale's core and colour notes.</li>
+        <li>Add another map and open Bridge to discover shared notes and chords. Compare the same tonic in different modes or explore another tonic.</li>
+      </ol>
+      <p>Brightness is relative to interval shapes, not a universal rule about mood. Tracker notation uses sharps.</p>
+      <button class="primary close-dialog" type="button">Start exploring</button>
+    </div>
+  </dialog>
+  <dialog id="install-guide"><div class="dialog-content"><div class="dialog-head"><h2>Install Musical Mud Map</h2><button class="icon-button close-dialog" aria-label="Close" type="button">×</button></div><p>Keep your maps on your phone and use the tool offline after a successful online load.</p><ol><li>iPhone / iPad: Safari → Share → Add to Home Screen.</li><li>Android: Chrome → Menu → Install app or Add to Home screen.</li><li>Desktop: Look for the install option in your browser's address bar or menu.</li></ol><button class="primary close-dialog" type="button">Done</button></div></dialog>
 </body>
 </html>

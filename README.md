@@ -36,6 +36,10 @@ node --test tests/theory.test.js
 
 Edit `theory.js` for scale/chord logic, `app.js` for controls, and `style.css` for the interface. When changing cached files, update the cache version in `sw.js`.
 
+## One-screen interface
+
+The chord grid is the central workspace. Row arrows shift scale-degree offsets (the root row transposes the map in semitones). Column arrows brighten/darken a single chord by choosing the nearest parallel diatonic chord shape in the requested direction, keeping its root fixed and adjusting only non-root tones. Disabled arrows indicate that no further candidate exists. Individual chord alterations are persistent and isolated to their columns; changing the scale or layer structure resets them. The piano keyboard highlights the selected chord and uses the same tonic/core/colour/altered colours as the grid. Open Bridge or Settings to access secondary features without crowding the main view.
+
 ## Project status
 
-First version: map comparison, configurable two colour notes and up to seven independent layers, saved maps, 13 scale/mode options, audio preview, and PWA installation support. Future possibilities: user-defined scales, exporting/importing maps, fretboard and keyboard overlays, chord progression sequencing, and expanding the original zine into a guide.
+Current version: compact grid, individual chord brightness controls and keyboard, map comparison, configurable two colour notes and up to seven independent layers, saved maps, 13 scale/mode options, audio preview, and PWA installation support. Future possibilities: user-defined scales, exporting/importing maps, fretboard and keyboard overlays, chord progression sequencing, and expanding the original zine into a guide.
