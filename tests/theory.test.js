@@ -1,0 +1,35 @@
+const test=require('node:test'),assert=require('node:assert/strict'),T=require('../theory.js');
+const map=(tonic,mode,layers=[0,2,4,6])=>T.validateMap({tonic,mode,layers});
+test('all modes contain seven distinct pitch classes and a tonic-preserving five-note core',()=>{
+  for(const m of T.MODES){
+    assert.equal(m.steps.length,7);assert.equal(new Set(m.steps).size,7);assert.equal(m.steps[0],0);
+    const c=T.autoColours(m.id);assert.equal(c.length,2);assert.equal(new Set(c).size,2);assert(!c.includes(0));
+    for(let tonic=0;tonic<12;tonic++)assert.equal(T.pitches(map(tonic,m.id)).length,7);
+  }
+});
+test('C Phrygian natural six from the zine',()=>{
+  const a=map(0,'dorianb2');
+  assert.deepEqual(T.pitches(a),[0,1,3,5,7,9,10]);
+  assert.deepEqual(a.colours,[1,5]);
+  assert.deepEqual(Array.from({length:7},(_,i)=>T.chord(a,i).label),['Cm7','C#maj7♯5','D#7','F7','Gm7♭5','Am7♭5','A#m(maj7)']);
+});
+test('major and minor cores remove appropriate degrees',()=>{
+  assert.deepEqual(T.autoColours('ionian'),[3,6]);
+  assert.deepEqual(T.autoColours('aeolian'),[1,5]);
+});
+test('offsets wrap in scale degrees and preserve octaves',()=>{
+  const a=map(0,'ionian',[0,2,4,6,8]);
+  assert.deepEqual(T.chord(a,0).tones,[60,64,67,71,74]);
+  assert.equal(T.chord(a,0).label,'Cmaj9');
+  assert.equal(T.degreeMidi(a,7),72);
+});
+test('shared notes and chords connect maps',()=>{
+  const a=map(0,'dorianb2'),b=map(0,'dorian'),bridge=T.bridges(a,b);
+  assert.deepEqual(bridge.notes,[0,3,5,7,9,10]);
+  assert(bridge.chords.some(x=>x.a.label==='Cm7'&&x.b.label==='Cm7'));
+  assert(bridge.chords.every(x=>x.a.key===x.b.key));
+});
+test('invalid persisted map data is repaired',()=>{
+  const a=T.validateMap({tonic:99,mode:'bad',colours:[0,0],layers:[2,2,99]});
+  assert.equal(a.tonic,0);assert.equal(a.mode,'ionian');assert.deepEqual(a.layers,[0,2]);assert.deepEqual(a.colours,[3,6]);
+});
