@@ -15,7 +15,7 @@
     }catch(e){}
     return defaults();
   }
-  let state=load(),selected=0,context=null,installPrompt=null;
+  let state=load(),selected=0,previewTonic=0,context=null,installPrompt=null;
   const current=()=>state.maps.find(m=>m.id===state.active)||state.maps[0];
   const clearVariants=m=>{m.variants=Array(7).fill(null)};
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('save-status').textContent='Saved on this device'}catch{$('save-status').textContent='Storage unavailable; changes are temporary'}}
@@ -49,15 +49,69 @@
     const m=current();fill($('map-select'),state.maps.map(x=>[x.id,x.name||'Untitled']),m.id);
     $('add-map').disabled=$('duplicate').disabled=state.maps.length>=24;
     $('delete-map').disabled=state.maps.length===1;
+    $('prev-map').disabled=$('next-map').disabled=state.maps.length===1;
   }
   function render(){
     const m=current(),notes=T.pitches(m);
     renderPicker();
-    $('map-name').value=m.name;$('tonic').value=m.tonic;$('scale').value=m.mode;
+    $('map-name').value=m.name;$('tonic-note').textContent=T.note(m.tonic);$('tonic').setAttribute('aria-label','Choose tonic using circle of fifths, current '+T.note(m.tonic));$('scale').value=m.mode;
     const choices=notes.slice(1).map((pc,i)=>[i+1,T.note(pc)]);
     fill($('colour-one'),choices.filter(([v])=>v!==m.colours[1]),m.colours[0]);
     fill($('colour-two'),choices.filter(([v])=>v!==m.colours[0]),m.colours[1]);
     renderMatrix();renderKeyboard();renderBridge();
+  }
+  function cycleMap(direction){
+    const index=state.maps.findIndex(m=>m.id===state.active);
+    goMap(state.maps[T.mod(index+direction,state.maps.length)]);
+  }
+  function renderFifths(){
+    const m=current(),wheel=$('fifths-wheel'),match=$('fifths-match'),common=$('fifths-common');
+    wheel.replaceChildren();match.replaceChildren();common.replaceChildren();
+    const options=T.fifthCircle(m);
+    options.forEach((target,i)=>{
+      const currentTonic=target.tonic===m.tonic,active=target.tonic===previewTonic;
+      const b=button('fifths-key'+(active?' chosen':'')+(currentTonic?' current':''),T.note(target.tonic),()=>{
+        previewTonic=target.tonic;renderFifths()
+      },T.note(target.tonic)+' · '+target.notes.length+' shared scale notes');
+      b.setAttribute('aria-pressed',String(active));
+      b.style.setProperty('--x',50+39*Math.sin(i*Math.PI/6)+'%');
+      b.style.setProperty('--y',50-39*Math.cos(i*Math.PI/6)+'%');
+      b.style.setProperty('--match',Math.round(10+target.notes.length*11)+'%');
+      wheel.append(b);
+    });
+    const center=element('div','fifths-center');center.append(element('small','','Current tonic'),element('strong','',T.note(m.tonic)));wheel.append(center);
+    const target=options.find(x=>x.tonic===previewTonic);
+    $('fifths-title').textContent=T.note(m.tonic)+' → '+T.note(previewTonic);
+    $('fifths-mode').textContent=T.mode(m.mode).name+' (same mode)';
+    match.append(element('strong','',target.notes.length+' / 7 shared notes'));
+    const chips=element('div','chips');
+    target.notes.forEach(pc=>chips.append(button('',T.note(pc),()=>play([60+pc]))));match.append(chips);
+    common.append(element('strong','',target.chords.length+' shared chord'+(target.chords.length===1?'':'s')));
+    const labels=element('div','fifth-chords');
+    target.chords.forEach(c=>labels.append(button('',c.a.label===c.b.label?c.a.label:c.a.label+' / '+c.b.label,()=>play(c.a.tones))));
+    if(!target.chords.length)labels.append(element('p','','No identical pitch sets'));
+    common.append(labels);
+    $('use-tonic').disabled=previewTonic===m.tonic;
+    $('connect-tonic').disabled=state.maps.length>=24||previewTonic===m.tonic;
+  }
+  function connectTonic(){
+    const m=current();
+    if(state.maps.length>=24||previewTonic===m.tonic)return;
+    const next=T.validateMap({...m,id:id(),name:T.note(previewTonic)+' · '+T.mode(m.mode).name,tonic:previewTonic,colours:[...m.colours],layers:[...m.layers],variants:[...m.variants]});
+    state.maps.push(next);state.compare=m.id;goMap(next);$('fifths-dialog').close();
+  }
+  function pullDescription(pulls){
+    return pulls.length?' · Suggested resolution '+pulls.map(p=>(p.direction<0?'down ':'up ')+p.semitones+' semitone'+(p.semitones===1?'':'s')+' to '+T.note(p.target)).join(' or '):'';
+  }
+  function addNoteLabel(b,pc,pulls){
+    const name=element('span','note-main');
+    const arrow=p=>{
+      const a=element('span','tension-arrow'+(p.semitones===1?' strong':''),p.direction<0?'←':'→');a.setAttribute('aria-hidden','true');return a
+    };
+    pulls.filter(p=>p.direction<0).forEach(p=>name.append(arrow(p)));
+    name.append(element('span','note-pitch',T.note(pc)));
+    pulls.filter(p=>p.direction>0).forEach(p=>name.append(arrow(p)));
+    b.append(name);
   }
   function selectChord(i,preview=true){selected=i;if(preview)play(T.chord(current(),i).tones);renderMatrix();renderKeyboard()}
   function layerTarget(map,offset,dir){
@@ -98,8 +152,9 @@
       label.append(info,left);matrix.append(label);
       for(let i=0;i<7;i++){
         const index=m.layers.indexOf(o),midi=chords[i].tones[index],pc=T.mod(midi);
-        const b=button('map-note '+toneKind(m,pc)+(i===selected?' selected':''),T.note(pc),()=>{selected=i;play([midi]);renderMatrix();renderKeyboard()},'Play '+T.note(pc)+(Math.floor(midi/12)-1)+' in '+chords[i].label);
-        b.append(element('small','',String(Math.floor(midi/12)-1)));matrix.append(b);
+        const pulls=T.tensionPull(m,pc,chords[selected].pcs);
+        const b=button('map-note '+toneKind(m,pc)+(i===selected?' selected':''),'',()=>{selected=i;play([midi]);renderMatrix();renderKeyboard()},'Play '+T.note(pc)+(Math.floor(midi/12)-1)+' in '+chords[i].label+pullDescription(pulls));
+        addNoteLabel(b,pc,pulls);b.append(element('small','',String(Math.floor(midi/12)-1)));matrix.append(b);
       }
       const right=button('arrow','›',()=>shiftLayer(o,1),o===0?'Transpose map up one semitone':'Shift layer +'+o+' right one scale degree');
       if(o!==0)right.disabled=layerTarget(m,o,1)===null;matrix.append(right);
@@ -121,11 +176,12 @@
     keyboard.replaceChildren();
     const makeKey=(pc,isBlack)=>{
       const chordTone=chord.pcs.includes(pc),kind=T.kind(m,pc)==='outside'&&chordTone?'altered':T.kind(m,pc);
-      const b=button('piano-key '+kind+(chordTone?' chord-tone':'')+(isBlack?' black':''),T.note(pc),()=>{
+      const pulls=T.tensionPull(m,pc,chord.pcs);
+      const b=button('piano-key '+kind+(chordTone?' chord-tone':'')+(isBlack?' black':''),'',()=>{
         const midi=chord.tones.find(n=>T.mod(n)===pc)||60+pc;
         play([midi]);flash(b)
-      },'Play '+T.note(pc)+(chordTone?', selected chord tone':''));
-      return b;
+      },'Play '+T.note(pc)+(chordTone?', selected chord tone':'')+pullDescription(pulls));
+      addNoteLabel(b,pc,pulls);return b;
     };
     white.forEach(pc=>keyboard.append(makeKey(pc,false)));
     black.forEach(pc=>{const b=makeKey(pc,true);const prev=white.filter(n=>n<pc).length;b.style.setProperty('--left',100*prev/7+'%');keyboard.append(b)});
@@ -158,10 +214,14 @@
     }
     container.append(summary);
   }
-  fill($('tonic'),T.NOTES.map((n,i)=>[i,n]),0);fill($('scale'),T.MODES.map(x=>[x.id,x.name]),'dorianb2');
+  fill($('scale'),T.MODES.map(x=>[x.id,x.name]),'dorianb2');
   $('map-select').onchange=e=>goMap(state.maps.find(m=>m.id===e.target.value));
   $('map-name').oninput=e=>{current().name=e.target.value;save();renderPicker();renderBridge()};
-  $('tonic').onchange=e=>mutate(m=>{m.tonic=Number(e.target.value)});
+  $('tonic').onclick=()=>{previewTonic=current().tonic;renderFifths();$('fifths-dialog').showModal()};
+  $('use-tonic').onclick=()=>{mutate(m=>{m.tonic=previewTonic});$('fifths-dialog').close()};
+  $('connect-tonic').onclick=connectTonic;
+  $('prev-map').onclick=()=>cycleMap(-1);
+  $('next-map').onclick=()=>cycleMap(1);
   $('scale').onchange=e=>mutate(m=>{m.mode=e.target.value;m.colours=T.autoColours(m.mode);clearVariants(m)});
   $('colour-one').onchange=e=>mutate(m=>{m.colours[0]=Number(e.target.value)});
   $('colour-two').onchange=e=>mutate(m=>{m.colours[1]=Number(e.target.value)});

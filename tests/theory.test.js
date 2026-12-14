@@ -68,3 +68,25 @@ test('brightness candidates preserve layer count and only move non-root notes in
     }
   }
 });
+test('tension pull points toward adjacent core notes in original mud map',()=>{
+  const a=map(0,'dorianb2');
+  assert.deepEqual(T.tensionPull(a,1).map(p=>[p.direction,p.target,p.semitones]),[[-1,0,1]]);
+  assert.deepEqual(T.tensionPull(a,9).map(p=>[p.direction,p.target,p.semitones]),[[1,10,1]]);
+  assert.deepEqual(T.tensionPull(a,0),[]);
+  assert.deepEqual(T.tensionPull(a,3),[]);
+});
+test('equal-distance pulls show both directions and use selected chord as a tie-break',()=>{
+  const a=T.validateMap({tonic:0,mode:'ionian',colours:[1,3],layers:[0,2,4,6]});
+  assert.deepEqual(T.tensionPull(a,2).map(p=>p.direction),[-1,1]);
+  assert.deepEqual(T.tensionPull(a,2,[4]).map(p=>p.target),[4]);
+  assert.deepEqual(T.tensionPull(a,2,[0]).map(p=>p.target),[0]);
+});
+test('fifths ring is complete and reports actual shared notes for every mode',()=>{
+  assert.deepEqual(T.FIFTHS,[0,7,2,9,4,11,6,1,8,3,10,5]);
+  const C=T.fifthCircle(map(0,'ionian'));
+  assert.equal(C[1].tonic,7);
+  assert.equal(C[1].notes.length,6);
+  assert.equal(C[11].notes.length,6);
+  const exotic=T.fifthCircle(map(0,'dorianb2'));
+  assert.equal(exotic[1].notes.length,4);
+});

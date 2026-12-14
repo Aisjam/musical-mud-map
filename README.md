@@ -32,6 +32,7 @@ No build step. From this directory:
 python -m http.server 8000
 # Open http://localhost:8000/
 node --test tests/theory.test.js
+# Open http://localhost:8000/tests/landscape.html for phone-sized layout checks.
 ```
 
 Edit `theory.js` for scale/chord logic, `app.js` for controls, and `style.css` for the interface. When changing cached files, update the cache version in `sw.js` and the CSS/JS version queries in both `index.html` and the service worker precache list. This lets older installed clients fetch consistent new assets.
@@ -39,6 +40,10 @@ Edit `theory.js` for scale/chord logic, `app.js` for controls, and `style.css` f
 ## One-screen interface
 
 The chord grid is the central workspace. Row arrows shift scale-degree offsets (the root row transposes the map in semitones). Column arrows brighten/darken a single chord by choosing the nearest parallel diatonic chord shape in the requested direction, keeping its root fixed and adjusting only non-root tones. Disabled arrows indicate that no further candidate exists. Individual chord alterations are persistent and isolated to their columns; changing the scale or layer structure resets them. The piano keyboard highlights the selected chord and uses the same tonic/core/colour/altered colours as the grid. Open Bridge or Settings to access secondary features without crowding the main view.
+
+## Harmonic pull and tonal navigation
+
+Amber colour notes carry left/right melodic pull hints pointing to the nearest lower/higher core note. Equal-distance options show both directions unless one destination is a member of the selected chord. These are proximity-based suggestions, not functional-harmony rules. The piano repeats the same hints. The circle-of-fifths tonic picker calculates exact shared pitch classes and chord pitch sets for each destination while preserving the selected mode, offsets and chord variants; this works for exotic scales as well as diatonic ones. Use a destination as your current tonic or create a new map connected to the old one. Outer arrows cycle saved maps, wrapping at either end. A compact landscape layout keeps the keyboard and chord matrix in view even on a short phone screen.
 
 ## Project status
 

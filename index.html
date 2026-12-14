@@ -11,12 +11,14 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=1.1.1">
-  <script src="./theory.js?v=1.1.1" defer></script>
-  <script src="./app.js?v=1.1.1" defer></script>
+  <link rel="stylesheet" href="./style.css?v=1.2.0">
+  <script src="./theory.js?v=1.2.0" defer></script>
+  <script src="./app.js?v=1.2.0" defer></script>
 </head>
 <body>
   <main class="app">
+    <button id="prev-map" class="map-nav previous" type="button" aria-label="Previous map" title="Previous map">‹</button>
+    <button id="next-map" class="map-nav next" type="button" aria-label="Next map" title="Next map">›</button>
     <header class="top">
       <a class="brand" href="./"><img src="./icons/icon-192.png" alt="" width="32" height="32"><h1>Musical Mud Map<span>.</span></h1></a>
       <div class="header-actions"><button id="help" type="button" class="icon-button" aria-label="Guide" title="Guide">?</button><button id="install" class="icon-button" type="button" aria-label="Install app" title="Install app">↓</button><button id="settings" class="icon-button" type="button" aria-label="Map settings" title="Map settings">⚙</button></div>
@@ -24,7 +26,7 @@
 
     <section class="toolbar" aria-label="Map and scale controls">
       <div class="map-picker"><label for="map-select">Map</label><div class="inline"><select id="map-select"></select><button id="add-map" type="button" aria-label="Add map" title="Add map">＋</button></div></div>
-      <div class="tonic-picker"><label for="tonic">Tonic</label><select id="tonic"></select></div>
+      <div class="tonic-picker"><label for="tonic">Tonic</label><button id="tonic" class="tonic-wheel" type="button" aria-label="Choose tonic using circle of fifths"><span id="tonic-note">C</span><span class="wheel-icon" aria-hidden="true">◉</span></button></div>
       <div class="scale-picker"><label for="scale">Scale / mode</label><select id="scale"></select></div>
       <div class="toolbar-actions"><button id="play-scale" class="primary" type="button" title="Play scale"><span>▶</span> Scale</button><button id="compare" type="button" title="Compare maps">⇄ <span>Bridge</span></button></div>
     </section>
@@ -32,7 +34,7 @@
     <section class="mudmap" aria-labelledby="map-title">
       <div class="map-heading"><h2 id="map-title">Chord mud map</h2><div class="inline"><button id="reset-layers" class="small ghost" type="button">Reset</button><button id="add-layer" class="small" type="button" title="Add a chord layer">＋ Layer</button></div></div>
       <div id="chord-matrix" class="matrix" aria-label="Stacked chord map"></div>
-      <div class="legend" aria-label="Note colours"><span><i class="swatch tonic"></i>Tonic</span><span><i class="swatch core"></i>Core</span><span><i class="swatch colour"></i>Colour</span><span><i class="swatch altered"></i>Altered</span></div>
+      <div class="legend" aria-label="Note colours"><span><i class="swatch tonic"></i>Tonic</span><span><i class="swatch core"></i>Core</span><span><i class="swatch colour"></i>Tension</span><span><i class="swatch altered"></i>Altered</span><span class="pull-legend"><b>← →</b> Pull</span></div>
     </section>
 
     <section class="keyboard-panel" aria-labelledby="selection-title">
@@ -42,6 +44,22 @@
     <footer><span>← → Shift layer · ↑ ↓ Brighten / darken chord</span><a href="https://github.com/Aisjam/musical-mud-map" title="Source on GitHub">Aisjam / GitHub</a></footer>
   </main>
 
+  <dialog id="fifths-dialog" class="fifths-dialog">
+    <div class="dialog-content">
+      <div class="dialog-head"><h2>Circle of fifths</h2><button class="icon-button close-dialog" type="button" aria-label="Close">×</button></div>
+      <div class="fifths-layout">
+        <div id="fifths-wheel" class="fifths-wheel" aria-label="Tonic choices arranged in fifths"></div>
+        <div class="fifths-details">
+          <h3 id="fifths-title"></h3>
+          <p id="fifths-mode"></p>
+          <div id="fifths-match"></div>
+          <div id="fifths-common"></div>
+          <div class="fifths-actions"><button id="use-tonic" class="primary" type="button">Use tonic</button><button id="connect-tonic" type="button">＋ Map</button></div>
+          <p class="wheel-hint">Darker green = more shared scale notes.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="settings-dialog">
     <div class="dialog-content">
       <div class="dialog-head"><h2>Map settings</h2><button class="icon-button close-dialog" type="button" aria-label="Close">×</button></div>
@@ -63,12 +81,12 @@
     <div class="dialog-content">
       <div class="dialog-head"><h2>How to use the mud map</h2><button class="icon-button close-dialog" aria-label="Close" type="button">×</button></div>
       <ol>
-        <li>Choose a tonic and scale. Green notes are your core; amber notes are the two colour notes. Change the colour notes in Map settings.</li>
+        <li>Choose a tonic from the circle of fifths and select a scale. Green notes are the core; amber notes are the two tension (colour) notes. Change them in Map settings.</li>
         <li>Each horizontal row is a scale layer. Shift it left or right to change its offset in scale degrees. The root arrows transpose the entire map by a semitone.</li>
         <li>Each vertical column is a chord. Tap its name to select and hear it, or tap a note to hear that note.</li>
         <li>Use ↑ to brighten a chord or ↓ to darken it. The root stays fixed; the tool raises or lowers one or more chord tones to a nearby parallel diatonic shape. Purple indicates notes outside the original scale.</li>
-        <li>The keyboard shows the selected chord (outlined keys), alongside the scale's core and colour notes.</li>
-        <li>Add another map and open Bridge to discover shared notes and chords. Compare the same tonic in different modes or explore another tonic.</li>
+        <li>Amber note arrows suggest the nearest lower (←) or higher (→) core note; the selected chord breaks equal-distance ties, and a shorter movement has a stronger arrow. These are optional resolutions, not rules. The keyboard uses the same pull hints and highlights the selected chord.</li>
+        <li>Use the outer arrows to cycle through your maps. Use the fifths picker to preview shared notes/chords, change tonic or create a connected map with the same mode and layers. Open Bridge to compare any saved maps.</li>
       </ol>
       <p>Brightness is relative to interval shapes, not a universal rule about mood. Tracker notation uses sharps.</p>
       <button class="primary close-dialog" type="button">Start exploring</button>

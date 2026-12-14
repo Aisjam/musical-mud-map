@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Musical Mud Map landscape layout check</title>
+<style>body{font:13px system-ui;margin:12px;background:#e1e5e1;color:#24342c}header{display:flex;align-items:center;gap:12px;margin-bottom:9px}h1{font-size:16px;margin:0}label{font-weight:600}iframe{display:block;border:1px solid #87978b;width:844px;height:390px;background:white}output{display:block;margin-top:6px;font-variant-numeric:tabular-nums}button{font:inherit;padding:4px 8px}</style>
+<header><h1>Landscape layout check</h1><label>Viewport <select id="size"><option value="844,390">844 × 390</option><option value="667,375">667 × 375</option><option value="568,320">568 × 320</option></select></label><button id="check">Check fit</button></header>
+<iframe title="Musical Mud Map" id="preview" src="../index.html"></iframe>
+<output id="result"></output>
+<script>
+const frame=document.getElementById('preview'),size=document.getElementById('size'),result=document.getElementById('result');
+function check(){
+ const doc=frame.contentDocument,root=doc.documentElement,app=doc.querySelector('.app');
+ if(!app)return;
+ const keyboard=doc.querySelector('.keyboard').getBoundingClientRect(),map=doc.querySelector('.matrix').getBoundingClientRect();
+ const fit=root.scrollHeight<=root.clientHeight+1&&root.scrollWidth<=root.clientWidth+1&&keyboard.bottom<=root.clientHeight+1&&map.top>=0&&keyboard.height>0;
+ result.textContent=(fit?'PASS':'OVERFLOW')+' — viewport '+root.clientWidth+' × '+root.clientHeight+'; page '+root.scrollWidth+' × '+root.scrollHeight+'; keyboard ends at '+Math.round(keyboard.bottom)+'px.';
+}
+size.onchange=()=>{const [w,h]=size.value.split(',');frame.style.width=w+'px';frame.style.height=h+'px';requestAnimationFrame(()=>requestAnimationFrame(check))};
+frame.addEventListener('load',check);document.getElementById('check').onclick=check;
+</script>
+</html>

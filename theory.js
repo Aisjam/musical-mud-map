@@ -18,6 +18,7 @@
     {id:'harmonicmajor',name:'Harmonic Major',steps:[0,2,4,5,7,8,11]},
   ];
   const mod = (n,m=12) => ((n%m)+m)%m;
+  const FIFTHS=Array.from({length:12},(_,i)=>mod(i*7));
   const mode = id => MODES.find(m=>m.id===id) || MODES[5];
   const note = n => NOTES[mod(n)];
   const pitches = map => mode(map.mode).steps.map(s=>mod(map.tonic+s));
@@ -51,6 +52,30 @@
     const i=pitches(map).indexOf(mod(pc));
     return i<0?'outside':i===0?'tonic':map.colours.includes(i)?'colour':'core';
   };
+  // Suggested melodic tendencies: nearest stable pitch in either direction.
+  // Chord membership breaks equal-distance ties; never implies a mandatory resolution.
+  function tensionPull(map,pc,chordPcs=[]) {
+    pc=mod(pc);
+    if(kind(map,pc)!=='colour')return [];
+    const stable=pitches(map).filter(p=>kind(map,p)==='core'||kind(map,p)==='tonic');
+    const choices=[-1,1].map(direction=>{
+      for(let semitones=1;semitones<12;semitones++){
+        const target=mod(pc+semitones*direction);
+        if(stable.includes(target)){
+          const chordTone=chordPcs.includes(target);
+          return {direction,target,semitones,chordTone,score:(chordTone?1.25:1)/semitones};
+        }
+      }
+    }).filter(Boolean);
+    const max=Math.max(...choices.map(c=>c.score));
+    return choices.filter(c=>Math.abs(c.score-max)<1e-9);
+  }
+  function fifthCircle(map){
+    return FIFTHS.map(tonic=>{
+      const other={...map,tonic};
+      return {tonic,...bridges(map,other)};
+    });
+  }
   const qualities={
     '0,3,7':'m','0,4,7':'','0,3,6':'dim','0,4,8':'aug','0,2,7':'sus2','0,5,7':'sus4',
     '0,4,7,11':'maj7','0,4,7,10':'7','0,3,7,10':'m7','0,3,7,11':'m(maj7)',
@@ -106,7 +131,7 @@
     const variants=Array.from({length:7},(_,i)=>MODES.some(x=>x.rank&&x.id===m.variants?.[i])?m.variants[i]:null);
     return {variants,id:typeof m.id==='string'&&m.id?m.id:'map-'+index,name:typeof m.name==='string'?m.name.slice(0,32):'Map '+(index+1),tonic,mode:md,colours,layers};
   }
-  const api={NOTES,MODES,mod,mode,note,pitches,degreeMidi,formula,autoColours,kind,chordTones,brightnessStep,chord,bridges,validateMap};
+  const api={NOTES,MODES,FIFTHS,mod,mode,note,pitches,degreeMidi,formula,autoColours,kind,tensionPull,fifthCircle,chordTones,brightnessStep,chord,bridges,validateMap};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.MudTheory=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
