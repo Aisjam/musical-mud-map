@@ -70,3 +70,27 @@
  .toolbar-actions button{font-size:10px}.toolbar-actions span{display:none}
  .layer-name{display:none}.layer-label .arrow{width:17px}
 }
+
+/* A transient, non-blocking view of the chord's modal brightness. */
+.arrow.vertical.at-limit{opacity:.35}
+.arrow.vertical.at-limit:hover{opacity:.8}
+.brightness-overlay{position:fixed;z-index:12;width:min(340px,calc(100vw - 16px));padding:10px 12px;border:1px solid #ccd8cf;border-radius:10px;background:#fff;box-shadow:0 8px 26px #1f332745;color:var(--ink);pointer-events:none}
+.brightness-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+.brightness-heading strong{font-size:16px;color:var(--green);line-height:1.1}
+.brightness-action{font-size:12px;color:var(--muted);font-weight:700}
+.brightness-axes{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-weight:650;margin-bottom:4px;line-height:1}
+.brightness-spectrum{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.brightness-step{min-width:0;text-align:center}
+.brightness-swatch{height:18px;display:grid;place-items:center;background:var(--mode-colour);border-radius:3px;border:1px solid transparent;opacity:.38}
+.brightness-swatch i{display:none;width:6px;height:6px;border-radius:50%;background:white;box-shadow:0 0 0 1px #23362d80}
+.brightness-step.matched .brightness-swatch{opacity:1;outline:2px solid var(--ink);outline-offset:1px}
+.brightness-step.matched .brightness-swatch i{display:block}
+.brightness-step.approximate .brightness-swatch{outline-style:dashed}
+.brightness-mode{display:block;font-size:9px;font-weight:500;color:var(--muted);margin-top:4px;line-height:1}
+.brightness-step.matched .brightness-mode{font-weight:800;color:var(--ink)}
+.brightness-matches{font-size:10px;line-height:1.25;color:var(--muted);margin-top:6px}
+@media (orientation:landscape) and (max-height:520px){
+ .brightness-overlay{width:min(310px,calc(100vw - 16px));padding:7px 9px;border-radius:7px}
+ .brightness-heading{margin-bottom:3px}.brightness-heading strong{font-size:14px}.brightness-action{font-size:11px}
+ .brightness-swatch{height:14px}.brightness-mode{margin-top:3px;font-size:9px}.brightness-matches{margin-top:4px;font-size:10px}
+}

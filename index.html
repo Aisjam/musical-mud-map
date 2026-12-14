@@ -11,9 +11,9 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=1.2.0">
-  <script src="./theory.js?v=1.2.0" defer></script>
-  <script src="./app.js?v=1.2.0" defer></script>
+  <link rel="stylesheet" href="./style.css?v=1.2.1">
+  <script src="./theory.js?v=1.2.1" defer></script>
+  <script src="./app.js?v=1.2.1" defer></script>
 </head>
 <body>
   <main class="app">
@@ -43,6 +43,7 @@
     </section>
     <footer><span>← → Shift layer · ↑ ↓ Brighten / darken chord</span><a href="https://github.com/Aisjam/musical-mud-map" title="Source on GitHub">Aisjam / GitHub</a></footer>
   </main>
+  <div id="brightness-overlay" class="brightness-overlay" role="status" aria-live="polite" hidden></div>
 
   <dialog id="fifths-dialog" class="fifths-dialog">
     <div class="dialog-content">
@@ -84,7 +85,7 @@
         <li>Choose a tonic from the circle of fifths and select a scale. Green notes are the core; amber notes are the two tension (colour) notes. Change them in Map settings.</li>
         <li>Each horizontal row is a scale layer. Shift it left or right to change its offset in scale degrees. The root arrows transpose the entire map by a semitone.</li>
         <li>Each vertical column is a chord. Tap its name to select and hear it, or tap a note to hear that note.</li>
-        <li>Use ↑ to brighten a chord or ↓ to darken it. The root stays fixed; the tool raises or lowers one or more chord tones to a nearby parallel diatonic shape. Purple indicates notes outside the original scale.</li>
+        <li>Use ↑ to brighten a chord or ↓ to darken it. The root stays fixed; the tool raises or lowers one or more chord tones to a nearby parallel diatonic shape. Purple indicates notes outside the original scale. The temporary spectrum shows every diatonic mode matching the chord shape, or its nearest matches for custom voicings.</li>
         <li>Amber note arrows suggest the nearest lower (←) or higher (→) core note; the selected chord breaks equal-distance ties, and a shorter movement has a stronger arrow. These are optional resolutions, not rules. The keyboard uses the same pull hints and highlights the selected chord.</li>
         <li>Use the outer arrows to cycle through your maps. Use the fifths picker to preview shared notes/chords, change tonic or create a connected map with the same mode and layers. Open Bridge to compare any saved maps.</li>
       </ol>

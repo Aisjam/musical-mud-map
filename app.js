@@ -15,7 +15,7 @@
     }catch(e){}
     return defaults();
   }
-  let state=load(),selected=0,previewTonic=0,context=null,installPrompt=null;
+  let state=load(),selected=0,previewTonic=0,context=null,installPrompt=null,brightnessTimer=null;
   const current=()=>state.maps.find(m=>m.id===state.active)||state.maps[0];
   const clearVariants=m=>{m.variants=Array(7).fill(null)};
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('save-status').textContent='Saved on this device'}catch{$('save-status').textContent='Storage unavailable; changes are temporary'}}
@@ -125,20 +125,54 @@
     mutate(m=>{m.layers=m.layers.map(x=>x===offset?next:x).sort((a,b)=>a-b);clearVariants(m)});
     play(T.chord(current(),selected).tones);
   }
+  function hideBrightness(){
+    clearTimeout(brightnessTimer);brightnessTimer=null;$('brightness-overlay').hidden=true;
+  }
+  function showBrightness(i,dir,changed){
+    const m=current(),chord=T.chord(m,i),profile=T.brightnessProfile(m,i),overlay=$('brightness-overlay');
+    const anchor=$('chord-matrix').querySelector('[data-brightness-column="'+i+'"][data-brightness-direction="'+dir+'"]');
+    overlay.replaceChildren();
+    const top=element('div','brightness-heading'),label=element('strong','',chord.label);
+    top.append(label,element('span','brightness-action',changed?(dir===1?'↑ Brighter':'↓ Darker'):(dir===1?'Bright limit':'Dark limit')));
+    const spectrum=element('div','brightness-spectrum'),abbr=['Loc','Phr','Aeo','Dor','Mix','Ion','Lyd'];
+    T.MODES.filter(x=>x.rank).forEach(mode=>{
+      const match=profile.matches.some(x=>x.rank===mode.rank),cell=element('div','brightness-step'+(match?' matched':'')+(match&&!profile.exact?' approximate':''));
+      const swatch=element('span','brightness-swatch');swatch.style.setProperty('--mode-colour',mode.colour);
+      swatch.append(element('i'));
+      cell.append(swatch,element('span','brightness-mode',abbr[mode.rank-1]));cell.title=mode.name+(match?(profile.exact?' · matching shape':' · nearest shape'):'');spectrum.append(cell);
+    });
+    const axes=element('div','brightness-axes');axes.append(element('span','','Dark'),element('span','','Bright'));
+    const names=profile.matches.map(x=>x.name.split(' (')[0]).join(' · ');
+    const match=element('div','brightness-matches',(profile.exact?'Fits: ':'Nearest: ')+names);
+    overlay.append(top,axes,spectrum,match);overlay.hidden=false;
+    const w=overlay.offsetWidth,h=overlay.offsetHeight,rect=anchor?.getBoundingClientRect();
+    const x=rect?rect.left+rect.width/2:window.innerWidth/2;
+    const y=rect?(dir===1?rect.bottom+6:rect.top-h-6):(window.innerHeight-h)/2;
+    overlay.style.left=Math.max(8,Math.min(window.innerWidth-w-8,x-w/2))+'px';
+    overlay.style.top=Math.max(8,Math.min(window.innerHeight-h-8,y))+'px';
+    clearTimeout(brightnessTimer);brightnessTimer=setTimeout(hideBrightness,3000);
+  }
   function brighten(i,dir){
-    const m=current(),next=T.brightnessStep(m,i,dir);if(!next)return;
-    m.variants[i]=next.variant;selected=i;save();render();play(T.chord(m,i).tones);
+    const m=current(),next=T.brightnessStep(m,i,dir);selected=i;
+    if(next){m.variants[i]=next.variant;save();}
+    render();showBrightness(i,dir,!!next);
+    if(next)play(T.chord(m,i).tones);
   }
   function toneKind(m,pc){const k=T.kind(m,pc);return k==='outside'?'altered':k}
   function renderMatrix(){
-    const m=current(),matrix=$('chord-matrix');matrix.replaceChildren();
+    hideBrightness();const m=current(),matrix=$('chord-matrix');matrix.replaceChildren();
     matrix.style.setProperty('--layers',m.layers.length);
     const offsets=[...m.layers].sort((a,b)=>b-a),chords=Array.from({length:7},(_,i)=>T.chord(m,i));
     const arrowRow=dir=>{
       matrix.append(element('div'));
       for(let i=0;i<7;i++){
         const b=button('arrow vertical'+(i===selected?' selected-arrow':''),dir===1?'↑':'↓',()=>brighten(i,dir),(dir===1?'Brighten ':'Darken ')+chords[i].label);
-        b.disabled=!T.brightnessStep(m,i,dir);matrix.append(b);
+        b.dataset.brightnessColumn=i;b.dataset.brightnessDirection=dir;
+        if(!T.brightnessStep(m,i,dir)){
+          b.classList.add('at-limit');
+          b.title=(dir===1?'Brightest':'Darkest')+' available shape · show spectrum';
+        }
+        matrix.append(b);
       }
       matrix.append(element('div'));
     };
@@ -242,5 +276,7 @@
   if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('install').hidden=true;
   $('install').onclick=async()=>{if(installPrompt){const p=installPrompt;installPrompt=null;try{await p.prompt()}catch{$('install-guide').showModal()}}else $('install-guide').showModal()};
   if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline setup unavailable',e)))}
+  window.addEventListener('resize',hideBrightness);
+  window.addEventListener('scroll',hideBrightness,{passive:true});
   render();save();
 })();

@@ -90,3 +90,20 @@ test('fifths ring is complete and reports actual shared notes for every mode',()
   const exotic=T.fifthCircle(map(0,'dorianb2'));
   assert.equal(exotic[1].notes.length,4);
 });
+test('brightness overlay marks every matching diatonic modal position',()=>{
+  const a=map(0,'dorianb2');
+  assert.deepEqual(T.brightnessProfile(a,0).matches.map(x=>x.rank),[2,3,4]);
+  a.variants[0]=T.brightnessStep(a,0,1).variant;
+  assert.deepEqual(T.brightnessProfile(a,0).matches.map(x=>x.rank),[5]);
+  a.variants[0]=T.brightnessStep(a,0,1).variant;
+  assert.deepEqual(T.brightnessProfile(a,0).matches.map(x=>x.rank),[6,7]);
+  assert.equal(T.brightnessProfile(a,0).exact,true);
+});
+test('unmatched exotic chord shows approximate closest modal positions',()=>{
+  const a=map(0,'dorianb2');
+  assert.equal(T.chord(a,1).label,'C#maj7♯5');
+  const profile=T.brightnessProfile(a,1);
+  assert.equal(profile.exact,false);
+  assert.equal(profile.distance,1);
+  assert.deepEqual(profile.matches.map(x=>x.rank),[6,7]);
+});

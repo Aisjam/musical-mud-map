@@ -89,6 +89,19 @@
       ? map.layers.map(offset=>rootMidi+mode(variant).steps[mod(offset,7)]+12*Math.floor(offset/7))
       : map.layers.map(offset=>degreeMidi(map,rootDegree+offset));
   }
+  function brightnessProfile(map,rootDegree) {
+    // Several modes can create exactly the same chord at the selected offsets.
+    // Compare the full voicing so the overlay shows all matching positions,
+    // or the nearest parallel diatonic shapes if a custom voicing lies outside them.
+    const current=chordTones(map,rootDegree);
+    const shapes=MODES.filter(m=>m.rank).map(m=>{
+      const tones=chordTones(map,rootDegree,m.id);
+      const distance=tones.reduce((sum,n,i)=>sum+Math.abs(n-current[i]),0);
+      return {id:m.id,rank:m.rank,name:m.name,distance};
+    });
+    const minDistance=Math.min(...shapes.map(s=>s.distance));
+    return {exact:minDistance===0,distance:minDistance,matches:shapes.filter(s=>s.distance===minDistance)};
+  }
   function brightnessStep(map,rootDegree,direction) {
     const current=chordTones(map,rootDegree);
     // Parallel diatonic modes generate alternative voicings with the same root.
@@ -131,7 +144,7 @@
     const variants=Array.from({length:7},(_,i)=>MODES.some(x=>x.rank&&x.id===m.variants?.[i])?m.variants[i]:null);
     return {variants,id:typeof m.id==='string'&&m.id?m.id:'map-'+index,name:typeof m.name==='string'?m.name.slice(0,32):'Map '+(index+1),tonic,mode:md,colours,layers};
   }
-  const api={NOTES,MODES,FIFTHS,mod,mode,note,pitches,degreeMidi,formula,autoColours,kind,tensionPull,fifthCircle,chordTones,brightnessStep,chord,bridges,validateMap};
+  const api={NOTES,MODES,FIFTHS,mod,mode,note,pitches,degreeMidi,formula,autoColours,kind,tensionPull,fifthCircle,chordTones,brightnessProfile,brightnessStep,chord,bridges,validateMap};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.MudTheory=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
