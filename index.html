@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#142522">
+  <meta name="theme-color" content="#f4f6f4">
   <meta name="description" content="Build scales, stack chords, and find musical bridges.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mud Map">
@@ -11,43 +11,43 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=1.2.2">
-  <script src="./theory.js?v=1.2.2" defer></script>
-  <script src="./app.js?v=1.2.2" defer></script>
+  <link rel="stylesheet" href="./style.css?v=1.3.0">
+  <script src="./theory.js?v=1.3.0" defer></script>
+  <script src="./app.js?v=1.3.0" defer></script>
 </head>
 <body>
   <main class="app">
-    <button id="prev-map" class="map-nav previous" type="button" aria-label="Previous map" title="Previous map">‹</button>
-    <button id="next-map" class="map-nav next" type="button" aria-label="Next map" title="Next map">›</button>
+    <button id="prev-map" class="map-nav previous" type="button" aria-label="Previous map" title="Previous map"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-chevron-left"></use></svg></button>
+    <button id="next-map" class="map-nav next" type="button" aria-label="Next map" title="Next map"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-chevron-right"></use></svg></button>
     <header class="top">
       <a class="brand" href="./"><img src="./icons/icon-192.png" alt="" width="32" height="32"><h1>Musical Mud Map<span>.</span></h1></a>
-      <div class="header-actions"><button id="help" type="button" class="icon-button" aria-label="Guide" title="Guide">?</button><button id="install" class="icon-button" type="button" aria-label="Install app" title="Install app">↓</button><button id="settings" class="icon-button" type="button" aria-label="Map settings" title="Map settings">⚙</button></div>
+      <div class="header-actions"><button id="help" type="button" class="icon-button" aria-label="Guide" title="Guide"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-help-circle"></use></svg></button><button id="install" class="icon-button" type="button" aria-label="Install app" title="Install app"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-download"></use></svg></button><button id="settings" class="icon-button" type="button" aria-label="Map settings" title="Map settings"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-settings"></use></svg></button></div>
     </header>
 
     <section class="toolbar" aria-label="Map and scale controls">
-      <div class="map-picker"><label for="map-select">Map</label><div class="inline"><select id="map-select"></select><button id="add-map" type="button" aria-label="Add map" title="Add map">＋</button></div></div>
-      <div class="tonic-picker"><label for="tonic">Tonic</label><button id="tonic" class="tonic-wheel" type="button" aria-label="Choose tonic using circle of fifths"><span id="tonic-note">C</span><span class="wheel-icon" aria-hidden="true">◉</span></button></div>
+      <div class="map-picker"><label for="map-select">Map</label><div class="inline"><select id="map-select"></select><button id="add-map" type="button" aria-label="Add map" title="Add map"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-plus"></use></svg></button></div></div>
+      <div class="tonic-picker"><label for="tonic">Tonic</label><button id="tonic" class="tonic-wheel" type="button" aria-label="Choose tonic using circle of fifths"><span id="tonic-note">C</span><svg class="ti wheel-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-circle-dot"></use></svg></button></div>
       <div class="scale-picker"><label for="scale">Scale / mode</label><select id="scale"></select></div>
-      <div class="toolbar-actions"><button id="play-scale" class="primary" type="button" title="Play scale"><span>▶</span> Scale</button><button id="compare" type="button" title="Compare maps">⇄ <span>Bridge</span></button></div>
+      <div class="toolbar-actions"><button id="play-scale" class="icon-label primary" type="button" aria-label="Play scale" title="Play scale"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-player-play"></use></svg><span class="button-label">Scale</span></button><button class="icon-label" id="compare" type="button" aria-label="Compare maps" title="Compare maps"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-arrows-exchange"></use></svg><span class="button-label">Bridge</span></button></div>
     </section>
 
     <section class="mudmap" aria-labelledby="map-title">
-      <div class="map-heading"><h2 id="map-title">Chord mud map</h2><div class="inline"><button id="reset-layers" class="small ghost" type="button">Reset</button><button id="add-layer" class="small" type="button" title="Add a chord layer">＋ Layer</button></div></div>
+      <div class="map-heading"><h2 id="map-title">Chord mud map</h2><div class="inline"><button id="reset-layers" class="icon-label small ghost" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-refresh"></use></svg><span class="button-label">Reset</span></button><button id="add-layer" class="icon-label small" type="button" title="Add a chord layer"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-plus"></use></svg><span class="button-label">Layer</span></button></div></div>
       <div id="chord-matrix" class="matrix" aria-label="Stacked chord map"></div>
-      <div class="legend" aria-label="Note colours"><span><i class="swatch tonic"></i>Tonic</span><span><i class="swatch core"></i>Core</span><span><i class="swatch colour"></i>Tension</span><span><i class="swatch altered"></i>Altered</span><span class="pull-legend"><b>← →</b> Pull</span></div>
+      <div class="legend" aria-label="Note colours"><span><i class="swatch tonic"></i>Tonic</span><span><i class="swatch core"></i>Core</span><span><i class="swatch colour"></i>Tension</span><span><i class="swatch altered"></i>Altered</span><span class="pull-legend"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-arrows-exchange"></use></svg> Pull</span></div>
     </section>
 
     <section class="keyboard-panel" aria-labelledby="selection-title">
-      <div class="selection"><div class="selected-info"><h2 id="selection-title"></h2><span id="selection-notes"></span></div><div class="inline"><button class="small ghost" id="reset-chord" type="button">Reset chord</button><button id="play-chord" class="primary" type="button">▶ Chord</button></div></div>
+      <div class="selection"><div class="selected-info"><h2 id="selection-title"></h2><span id="selection-notes"></span></div><div class="inline"><button class="icon-label small ghost" id="reset-chord" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-refresh"></use></svg><span class="button-label">Reset chord</span></button><button id="play-chord" class="icon-label primary" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-player-play"></use></svg><span class="button-label">Chord</span></button></div></div>
       <div id="keyboard" class="keyboard" aria-label="Colour-coded piano keyboard"></div>
     </section>
-    <footer><span>← → Shift layer · ↑ ↓ Brighten / darken chord</span><a href="https://github.com/Aisjam/musical-mud-map" title="Source on GitHub">Aisjam / GitHub</a></footer>
+    <footer><span class="footer-hint"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-arrow-left"></use></svg><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-arrow-right"></use></svg> Shift layer · <svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-arrow-up"></use></svg><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-arrow-down"></use></svg> Brighten / darken chord</span><a href="https://github.com/Aisjam/musical-mud-map" title="Source on GitHub"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-brand-github"></use></svg> Aisjam</a></footer>
   </main>
   <div id="brightness-overlay" class="brightness-overlay" role="status" aria-live="polite" hidden></div>
 
   <dialog id="fifths-dialog" class="fifths-dialog">
     <div class="dialog-content">
-      <div class="dialog-head"><h2>Circle of fifths</h2><button class="icon-button close-dialog" type="button" aria-label="Close">×</button></div>
+      <div class="dialog-head"><h2>Circle of fifths</h2><button class="icon-button close-dialog" type="button" aria-label="Close"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-x"></use></svg></button></div>
       <div class="fifths-layout">
         <div id="fifths-wheel" class="fifths-wheel" aria-label="Tonic choices arranged in fifths"></div>
         <div class="fifths-details">
@@ -55,7 +55,7 @@
           <p id="fifths-mode"></p>
           <div id="fifths-match"></div>
           <div id="fifths-common"></div>
-          <div class="fifths-actions"><button id="use-tonic" class="primary" type="button">Use tonic</button><button id="connect-tonic" type="button">＋ Map</button></div>
+          <div class="fifths-actions"><button id="use-tonic" class="primary" type="button">Use tonic</button><button class="icon-label" id="connect-tonic" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-plus"></use></svg><span class="button-label">Map</span></button></div>
           <p class="wheel-hint">Darker green = more shared scale notes.</p>
         </div>
       </div>
@@ -63,24 +63,24 @@
   </dialog>
   <dialog id="settings-dialog">
     <div class="dialog-content">
-      <div class="dialog-head"><h2>Map settings</h2><button class="icon-button close-dialog" type="button" aria-label="Close">×</button></div>
+      <div class="dialog-head"><h2>Map settings</h2><button class="icon-button close-dialog" type="button" aria-label="Close"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-x"></use></svg></button></div>
       <label for="map-name">Map name</label><input id="map-name" maxlength="32" autocomplete="off">
-      <div class="settings-row"><div><label for="colour-one">Colour note 1</label><select id="colour-one"></select></div><div><label for="colour-two">Colour note 2</label><select id="colour-two"></select></div><button class="small ghost" id="auto-core" type="button">Reset</button></div>
+      <div class="settings-row"><div><label for="colour-one">Colour note 1</label><select id="colour-one"></select></div><div><label for="colour-two">Colour note 2</label><select id="colour-two"></select></div><button class="icon-label small ghost" id="auto-core" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-refresh"></use></svg><span class="button-label">Reset</span></button></div>
       <p>The other five scale notes form the pentatonic spine.</p>
-      <div class="settings-actions"><button id="random" type="button">⚄ Random</button><button id="duplicate" type="button">Copy map</button><button id="delete-map" class="danger" type="button">Delete map</button></div>
+      <div class="settings-actions"><button class="icon-label" id="random" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-dice"></use></svg><span class="button-label">Random</span></button><button class="icon-label" id="duplicate" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-copy"></use></svg><span class="button-label">Copy map</span></button><button id="delete-map" class="icon-label danger" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-trash"></use></svg><span class="button-label">Delete map</span></button></div>
       <p id="save-status" role="status">Saved on this device</p>
     </div>
   </dialog>
   <dialog id="bridge-dialog">
     <div class="dialog-content">
-      <div class="dialog-head"><h2>Find a bridge</h2><button class="icon-button close-dialog" type="button" aria-label="Close">×</button></div>
+      <div class="dialog-head"><h2>Find a bridge</h2><button class="icon-button close-dialog" type="button" aria-label="Close"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-x"></use></svg></button></div>
       <label for="compare-map">Connect to</label><select id="compare-map"></select>
       <div id="bridge"></div>
     </div>
   </dialog>
   <dialog id="guide">
     <div class="dialog-content">
-      <div class="dialog-head"><h2>How to use the mud map</h2><button class="icon-button close-dialog" aria-label="Close" type="button">×</button></div>
+      <div class="dialog-head"><h2>How to use the mud map</h2><button class="icon-button close-dialog" aria-label="Close" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-x"></use></svg></button></div>
       <ol>
         <li>Choose a tonic from the circle of fifths and select a scale. Green notes are the core; amber notes are the two tension (colour) notes. Change them in Map settings.</li>
         <li>Each horizontal row is a scale layer. Shift it left or right to change its offset in scale degrees. The root arrows transpose the entire map by a semitone.</li>
@@ -93,6 +93,6 @@
       <button class="primary close-dialog" type="button">Start exploring</button>
     </div>
   </dialog>
-  <dialog id="install-guide"><div class="dialog-content"><div class="dialog-head"><h2>Install Musical Mud Map</h2><button class="icon-button close-dialog" aria-label="Close" type="button">×</button></div><p>Keep your maps on your phone and use the tool offline after a successful online load.</p><ol><li>iPhone / iPad: Safari → Share → Add to Home Screen.</li><li>Android: Chrome → Menu → Install app or Add to Home screen.</li><li>Desktop: Look for the install option in your browser's address bar or menu.</li></ol><button class="primary close-dialog" type="button">Done</button></div></dialog>
+  <dialog id="install-guide"><div class="dialog-content"><div class="dialog-head"><h2>Install Musical Mud Map</h2><button class="icon-button close-dialog" aria-label="Close" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons/tabler.svg?v=1.3.0#ti-x"></use></svg></button></div><p>Keep your maps on your phone and use the tool offline after a successful online load.</p><ol><li>iPhone / iPad: Safari → Share → Add to Home Screen.</li><li>Android: Chrome → Menu → Install app or Add to Home screen.</li><li>Desktop: Look for the install option in your browser's address bar or menu.</li></ol><button class="primary close-dialog" type="button">Done</button></div></dialog>
 </body>
 </html>

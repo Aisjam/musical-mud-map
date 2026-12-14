@@ -97,3 +97,53 @@
  .brightness-spectrum{gap:2px}.brightness-step{grid-template-columns:20px 1fr;gap:5px;padding:0 2px}
  .brightness-swatch{height:14px}.brightness-mode{font-size:10px}.brightness-axis{font-size:10px;margin:3px 0}.brightness-matches{margin-top:4px;font-size:10px}
 }
+
+/* Flat interface · local Manrope typography and Tabler icon system. */
+@font-face{font-family:Manrope;src:url("./assets/fonts/manrope-400.woff?v=1.3.0") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url("./assets/fonts/manrope-700.woff?v=1.3.0") format("woff");font-style:normal;font-weight:700;font-display:swap}
+:root{font-family:Manrope,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#f4f6f4;--paper:#ffffff;--line:#d0d8d2;--ink:#192e26;--muted:#5a6861;--green:#226e55;--core:#d4e9dc;--core-ink:#214f3d;--tonic:#b9ddc8;--colour:#f5e4bd;--colour-ink:#75511c;--altered:#eae1f3;--altered-ink:#68458c;--outside:#e8ece8;--radius:2px}
+body{font-weight:400}h1,h2,h3,strong,label{font-weight:700}h1{letter-spacing:-.045em}h2{letter-spacing:-.02em}button,select,input{border-radius:2px}
+button{font-weight:700}button:active{transform:none;background-color:#e6eee9}button.primary:active,button.primary:hover{background:#1c5b43}
+button.ghost{border-color:transparent}button.ghost:hover{background:#edf2ee}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #755298;outline-offset:2px}
+select{appearance:none;min-width:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6861' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E");background-position:right 7px center;background-size:15px;background-repeat:no-repeat;padding-right:25px}
+.brand img{border-radius:2px}.mudmap,.keyboard-panel{border-radius:2px;background:var(--paper);box-shadow:none}
+.map-heading{margin-bottom:5px}.map-note{border-radius:2px;border:1px solid transparent;letter-spacing:-.018em;font-weight:700}
+.map-note.selected{border:2px solid var(--green);box-shadow:none}
+.map-note.selected.tonic,.map-note.selected.core{background:var(--green);color:white}
+.map-note.selected.colour{border-color:var(--colour-ink);background:#d7a94e;color:#392a11}
+.map-note.selected.altered{border-color:var(--altered-ink);background:#8565a5;color:#fff}
+.arrow,.chord-btn,.remove-layer{border-radius:2px}.arrow:hover:not(:disabled),.arrow.selected-arrow{background:#e5eee7;color:var(--green)}
+.chord-btn.selected{background:#e4efe7;color:var(--green);border:1px solid var(--green)}
+.map-nav{box-shadow:none;border-radius:2px;background:transparent;border:1px solid var(--line)}.map-nav:hover{background:#e5eee7}.map-nav:active{transform:translateY(-50%)}
+.swatch{border-radius:1px;border:0}
+.piano-key{border-radius:0 0 2px 2px}.piano-key.black{border-radius:0 0 2px 2px}.piano-key.chord-tone{box-shadow:none;border:3px solid var(--green)}
+.piano-key.black.chord-tone{box-shadow:none;border:2px solid #e7f4e9;outline:1px solid var(--green)}
+.piano-key.black:active{transform:translateX(-50%)}.piano-key:active{transform:none}
+dialog,.brightness-overlay{border-radius:2px;border:1px solid #bfcac2;box-shadow:none}dialog::backdrop{backdrop-filter:none;background:#172a235e}
+.fifths-wheel{background:#f6f8f6;border:1px solid var(--line)}.fifths-key.chosen{box-shadow:none;outline:2px solid var(--green);outline-offset:1px}
+.fifths-key:active{transform:translate(-50%,-50%)}.brightness-step,.brightness-swatch{border-radius:1px}.brightness-overlay{background:var(--paper)}
+.brightness-heading strong,.brightness-action,.brightness-axis,.brightness-mode,.brightness-matches{font-weight:700}.brightness-step:not(.matched) .brightness-mode{font-weight:400}
+.ti{width:1.2em;height:1.2em;display:inline-block;flex:none;vertical-align:middle;color:inherit;pointer-events:none;overflow:visible}
+.icon-button .ti{width:19px;height:19px}.map-nav .ti{width:26px;height:26px}.arrow .ti{width:16px;height:16px}
+.arrow.vertical .ti{width:16px;height:16px}.remove-layer .ti{width:12px;height:12px}.icon-button,.arrow,.map-nav,.remove-layer{display:flex;align-items:center;justify-content:center}
+.tonic-wheel .ti{width:16px;height:16px;color:var(--green)}.icon-label{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.icon-label .ti{width:15px;height:15px}
+.shared-chords button.icon-label{display:flex;justify-content:flex-start}.shared-chords button .button-label{color:var(--green);font-weight:700}.shared-chords button.icon-label span:last-child{margin-left:auto}
+.note-main{gap:3px}.tension-arrow{display:inline-flex;align-items:center;opacity:.8}.tension-arrow .ti{width:.92em;height:.92em}.tension-arrow.strong .ti{width:1.1em;height:1.1em}.tension-arrow.strong{opacity:1}
+.pull-legend .ti{width:12px;height:12px;color:var(--colour-ink)}.brightness-axis,.brightness-action{display:flex;align-items:center;gap:3px}.brightness-axis .ti,.brightness-action .ti{width:12px;height:12px}
+footer a,.footer-hint{display:inline-flex;align-items:center;gap:3px}footer .ti{width:12px;height:12px}
+@media(max-width:620px) and (orientation:portrait){
+ select{background-position:right 3px center;background-size:12px;padding-right:15px}
+ .icon-button .ti{width:17px;height:17px}.map-nav .ti{width:20px;height:20px}.arrow .ti{width:14px;height:14px}
+ .remove-layer .ti{width:10px;height:10px}.icon-label{gap:3px}.icon-label .ti{width:12px;height:12px}
+ .note-main{gap:1px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ .map-nav .ti{width:21px;height:21px}.icon-button .ti{width:15px;height:15px}.map-picker button .ti{width:14px;height:14px}
+ .toolbar select{padding-right:14px;background-position:right 2px center;background-size:12px}.tonic-wheel .ti{width:12px;height:12px}
+ .icon-label{gap:3px}.icon-label .ti{width:12px;height:12px}.arrow .ti,.arrow.vertical .ti{width:14px;height:14px}
+ .remove-layer .ti{width:10px;height:10px}.map-note{font-size:clamp(11px,4.1dvh,16px)}
+ .note-main{gap:2px}.tension-arrow .ti{width:10px;height:10px}.tension-arrow.strong .ti{width:11px;height:11px}
+ .brightness-axis .ti,.brightness-action .ti{width:11px;height:11px}
+}

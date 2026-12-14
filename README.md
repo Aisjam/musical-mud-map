@@ -45,6 +45,10 @@ The chord grid is the central workspace. Row arrows shift scale-degree offsets (
 
 Amber colour notes carry left/right melodic pull hints pointing to the nearest lower/higher core note. Equal-distance options show both directions unless one destination is a member of the selected chord. These are proximity-based suggestions, not functional-harmony rules. The piano repeats the same hints. The circle-of-fifths tonic picker calculates exact shared pitch classes and chord pitch sets for each destination while preserving the selected mode, offsets and chord variants; this works for exotic scales as well as diatonic ones. Use a destination as your current tonic or create a new map connected to the old one. Outer arrows cycle saved maps, wrapping at either end. A compact landscape layout keeps the keyboard and chord matrix in view even on a short phone screen.
 
+## Visual design and assets
+
+The interface uses a flat layout, locally hosted **Manrope** (400 and 700, SIL Open Font License 1.1), and a locally hosted SVG sprite containing the [Tabler Icons](https://github.com/tabler/tabler-icons) outline icons (MIT). The font files retain their original family metadata and are packaged as WOFF. Both are included in the service-worker precache so the application does not require font or icon CDNs. License notices are in `assets/fonts/OFL.txt` and `icons/TABLER-LICENSE.txt`.
+
 ## Project status
 
 Current version: compact grid, individual chord brightness controls and keyboard, map comparison, configurable two colour notes and up to seven independent layers, saved maps, 13 scale/mode options, audio preview, and PWA installation support. Future possibilities: user-defined scales, exporting/importing maps, fretboard and keyboard overlays, chord progression sequencing, and expanding the original zine into a guide.

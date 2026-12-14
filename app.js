@@ -20,7 +20,25 @@
   const clearVariants=m=>{m.variants=Array(7).fill(null)};
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('save-status').textContent='Saved on this device'}catch{$('save-status').textContent='Storage unavailable; changes are temporary'}}
   function element(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
-  function button(cls,text,fn,label){const n=element('button',cls,text);n.type='button';n.addEventListener('click',fn);if(label){n.setAttribute('aria-label',label);n.title=label}return n}
+  const SVG_NS='http://www.w3.org/2000/svg';
+  function icon(name,extra=''){
+    const svg=document.createElementNS(SVG_NS,'svg');
+    svg.setAttribute('class','ti'+(extra?' '+extra:''));
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+    const use=document.createElementNS(SVG_NS,'use');use.setAttribute('href','./icons/tabler.svg?v=1.3.0#ti-'+name);svg.append(use);return svg;
+  }
+  function button(cls,text,fn,label){
+    const n=element('button',cls);n.type='button';
+    const glyphs={'↑':'arrow-up','↓':'arrow-down','←':'arrow-left','→':'arrow-right','‹':'chevron-left','›':'chevron-right','×':'x','＋':'plus','▶':'player-play'};
+    const glyph=String(text??'')[0],name=glyphs[glyph];
+    if(name){
+      n.append(icon(name));
+      const rest=text.slice(1).trim();
+      if(rest){n.classList.add('icon-label');n.append(element('span','button-label',rest))}
+    }else if(text!==undefined)n.textContent=text;
+    n.addEventListener('click',fn);if(label){n.setAttribute('aria-label',label);n.title=label}return n;
+  }
   function fill(select,items,value){select.replaceChildren();items.forEach(([v,t])=>{const n=element('option','',t);n.value=String(v);select.append(n)});select.value=String(value)}
   function mutate(fn){fn(current());save();render()}
   async function play(midis,{arpeggio=false}={}){
@@ -106,7 +124,7 @@
   function addNoteLabel(b,pc,pulls){
     const name=element('span','note-main');
     const arrow=p=>{
-      const a=element('span','tension-arrow'+(p.semitones===1?' strong':''),p.direction<0?'←':'→');a.setAttribute('aria-hidden','true');return a
+      const a=element('span','tension-arrow'+(p.semitones===1?' strong':''));a.setAttribute('aria-hidden','true');a.append(icon(p.direction<0?'arrow-left':'arrow-right'));return a
     };
     pulls.filter(p=>p.direction<0).forEach(p=>name.append(arrow(p)));
     name.append(element('span','note-pitch',T.note(pc)));
@@ -133,7 +151,7 @@
     const anchor=$('chord-matrix').querySelector('[data-brightness-column="'+i+'"][data-brightness-direction="'+dir+'"]');
     overlay.replaceChildren();
     const top=element('div','brightness-heading'),label=element('strong','',chord.label);
-    top.append(label,element('span','brightness-action',changed?(dir===1?'↑ Brighter':'↓ Darker'):(dir===1?'Bright limit':'Dark limit')));
+    const action=element('span','brightness-action');action.append(icon(dir===1?'arrow-up':'arrow-down'),element('span','',changed?(dir===1?'Brighter':'Darker'):(dir===1?'Bright limit':'Dark limit')));top.append(label,action);
     const spectrum=element('div','brightness-spectrum');
     T.MODES.filter(x=>x.rank).sort((a,b)=>b.rank-a.rank).forEach(mode=>{
       const match=profile.matches.some(x=>x.rank===mode.rank),cell=element('div','brightness-step'+(match?' matched':'')+(match&&!profile.exact?' approximate':''));
@@ -144,7 +162,7 @@
     const names=profile.matches.map(x=>x.name.split(' (')[0]).join(' · ');
     const match=element('div','brightness-matches',profile.exact?'Matching '+(profile.matches.length===1?'mode':'modes'):'Nearest matches');
     match.append(element('span','brightness-match-sr',': '+names));
-    overlay.append(top,element('div','brightness-axis','↑ Bright'),spectrum,element('div','brightness-axis','↓ Dark'),match);overlay.hidden=false;
+    const bright=element('div','brightness-axis'),dark=element('div','brightness-axis');bright.append(icon('arrow-up'),element('span','','Bright'));dark.append(icon('arrow-down'),element('span','','Dark'));overlay.append(top,bright,spectrum,dark,match);overlay.hidden=false;
     const w=overlay.offsetWidth,h=overlay.offsetHeight,rect=anchor?.getBoundingClientRect();
     const grid=$('chord-matrix').getBoundingClientRect();
     // Align the vertical spectrum beside the active column, keeping its arrows visible.
